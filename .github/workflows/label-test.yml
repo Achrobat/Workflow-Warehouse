@@ -1,0 +1,95 @@
+name: Label Test
+on:
+  workflow_call:
+    secrets:
+      LABEL_APP_KEY:
+        required: false
+permissions:
+  actions: write
+  contents: read
+  issues: read
+  pull-requests: read
+  statuses: write
+jobs:
+  label-test:
+    if: >-
+      github.repository_owner == 'GTNewHorizons' &&
+      (github.event_name == 'pull_request_target' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request_review' &&
+      github.event.workflow_run.path == '.github/workflows/label-test-review-refresh.yml' &&
+      github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+          path: warehouse
+      - name: Check enrollment
+        run: |
+          python3 - <<'PY'
+          import os,tomllib
+          with open('warehouse/routes.toml','rb') as f:
+              row=tomllib.load(f)[os.environ['GITHUB_REPOSITORY']]
+          if row.get('manual_review') or 'labels' not in row['enable']:
+              raise SystemExit('Resolve enrollment before installing this caller')
+          PY
+      - uses: actions/checkout@v5
+        with:
+          repository: GTNewHorizons/Label-Sync-GTNH
+          ref: 8e102f3626a5fe0175757aefe2cfeb96db0f9636
+          persist-credentials: false
+          path: policy
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Authorize this repository only
+        id: auth
+        if: github.event_name == 'pull_request_target'
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        with:
+          app-id: ${{ vars.LABEL_APP_ID }}
+          private-key: ${{ secrets.LABEL_APP_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-members: read
+          permission-issues: write
+          permission-pull-requests: write
+      - name: Check labels and approvals
+        if: github.event_name == 'pull_request_target'
+        working-directory: policy
+        env:
+          LABEL_SYNC_TOKEN: ${{ steps.auth.outputs.token }}
+          LABEL_SYNC_TOKEN_LOGIN: ${{ steps.auth.outputs.app-slug }}[bot]
+          TARGET_REPOSITORY: ${{ github.repository }}
+          PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
+          LABEL_EVENT_ACTION: ${{ github.event.action }}
+          LABEL_EVENT_LABEL: ${{ github.event.label.name }}
+          LABEL_EVENT_SENDER: ${{ github.event.sender.login }}
+        run: node scripts/check-pr-label-policy.mjs
+      - uses: actions/download-artifact@v8
+        if: github.event_name == 'workflow_run'
+        with:
+          name: label-test-review-context
+          path: ${{ runner.temp }}/signal
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Validate the signal and rerun the authoritative check
+        if: github.event_name == 'workflow_run'
+        working-directory: policy
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RERUN_TOKEN: ${{ github.token }}
+          TARGET_REPOSITORY: ${{ github.repository }}
+          LABEL_TEST_WORKFLOW_PATH: label-test.yml
+          PULL_REQUEST_NUMBER_FILE: ${{ runner.temp }}/signal/pr-number.txt
+          REVIEW_SIGNAL_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          test -n "$REVIEW_SIGNAL_HEAD_SHA"
+          test -f "$PULL_REQUEST_NUMBER_FILE" && test ! -L "$PULL_REQUEST_NUMBER_FILE" || exit 1
+          test "$(wc -c < "$PULL_REQUEST_NUMBER_FILE")" -le 20
+          grep -Eq '^[1-9][0-9]*$' "$PULL_REQUEST_NUMBER_FILE"
+          node scripts/rerun-label-policy.mjs

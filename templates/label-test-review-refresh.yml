@@ -1,0 +1,19 @@
+name: Label Test Review Refresh
+on:
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+permissions: {}
+jobs:
+  signal:
+    name: Record Label Test Review
+    runs-on: ubuntu-latest
+    steps:
+      - run: printf '%s\n' "$NUMBER" > "$RUNNER_TEMP/pr-number.txt"
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: label-test-review-context
+          path: ${{ runner.temp }}/pr-number.txt
+          if-no-files-found: error
+          retention-days: 1

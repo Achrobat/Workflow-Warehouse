@@ -1,0 +1,21 @@
+name: Label Test
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
+  workflow_run:
+    workflows: [Label Test Review Refresh]
+    types: [completed]
+  merge_group:
+    types: [checks_requested]
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+  actions: write
+  statuses: write
+jobs:
+  label-test:
+    if: github.repository_owner == 'GTNewHorizons' && github.event_name != 'merge_group'
+    uses: GTNewHorizons/Workflow-Warehouse/.github/workflows/label-test.yml@main
+    secrets:
+      LABEL_APP_KEY: ${{ github.event_name == 'pull_request_target' && secrets.LABEL_APP_KEY || '' }}
