@@ -129,6 +129,44 @@ def resolve(row, event, data, ref, png, scope="all"):
             "secrets":release.get("secret_names",PUBLISH), "comment":row.get("upstream",{})}
 
 
+def build_access(env, data, options):
+    """Only grant writes to verified repository writers on ordinary builds."""
+    event, repo = env["GITHUB_EVENT_NAME"], env["GITHUB_REPOSITORY"]
+    sender = data.get("sender") or {}
+    actor = env.get("GITHUB_ACTOR")
+    if sender.get("type") != "User" or sender.get("login") != actor:
+        return "read"
+    users = {actor, env.get("GITHUB_TRIGGERING_ACTOR")}
+    if event == "pull_request":
+        pr = data["pull_request"]
+        author = pr.get("user") or {}
+        if (pr["head"].get("repo") or {}).get("full_name") != repo or author.get("type") != "User":
+            return "read"
+        if pr["head"].get("ref", "").lower().startswith("dependabot/"):
+            return "read"
+        users.add(author.get("login"))
+    elif event != "push" or not env["GITHUB_REF"].startswith("refs/heads/"):
+        return "read"
+
+    for login in users:
+        if not login or not re.fullmatch(r"[a-zA-Z0-9_-]+", login) or login.lower() == "dependabot":
+            return "read"
+        try:
+            role = subprocess.check_output(
+                ["gh", "api", f"repos/{repo}/collaborators/{login}/permission", "--jq", ".permission"],
+                text=True, timeout=15).strip()
+        except (subprocess.SubprocessError, OSError):
+            print("::warning::Cannot confirm write access. Using a read-only build.")
+            return "read"
+        if role not in {"admin", "maintain", "write"}:
+            return "read"
+    if event == "push":
+        return "status"
+    if not options["disable-spotless-pr"]:
+        return "spotless"
+    return "status" if options["disable-test-comment"] else "report"
+
+
 def main():
     env = os.environ
     repo = env["GITHUB_REPOSITORY"]
@@ -136,6 +174,8 @@ def main():
     data = json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text("utf8"))
     plan = resolve(table[repo], env["GITHUB_EVENT_NAME"], data, env["GITHUB_REF"],
                    lambda: changed_png(repo, data), env.get("SCOPE", "all"))
+    if plan["build"]:
+        plan["access"] = build_access(env, data, plan["options"])
     if env["GITHUB_EVENT_NAME"] == "workflow_run" and any(plan[k] for k in ("linkage","rebuild","daily")):
         run = data["workflow_run"]
         current = json.loads(subprocess.check_output(["gh","api", f"repos/{repo}/actions/runs/{int(run['id'])}"]))

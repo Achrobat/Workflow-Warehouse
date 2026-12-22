@@ -56,7 +56,7 @@ jobs:
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
           permission-members: read
-          permission-issues: write
+          permission-issues: read
           permission-pull-requests: write
       - name: Check labels and approvals
         if: github.event_name == 'pull_request_target'

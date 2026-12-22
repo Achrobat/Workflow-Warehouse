@@ -5,7 +5,14 @@ name: Build and test
 
 on:
   workflow_call:
+    outputs:
+      built:
+        value: ${{ jobs.build-and-test.outputs.built || jobs.status.outputs.built || jobs.report.outputs.built || jobs.spotless.outputs.built }}
     inputs:
+      access:
+        description: Build token profile selected by the trusted router
+        type: string
+        default: read
       timeout:
         description: 'Timeout for runServer (seconds)'
         required: false
@@ -81,8 +88,13 @@ concurrency:
 
 jobs:
   build-and-test:
+    if: ${{ !contains(fromJSON('["status","report","spotless"]'), inputs.access) }}
+    name: ${{ !contains(fromJSON('["status","report","spotless"]'), inputs.access) && 'build-and-test' || 'Read-only build' }}
+    permissions: {contents: read, actions: read, pull-requests: read}
     runs-on: ubuntu-26.04
-    steps:
+    outputs:
+      built: ${{ steps.build_mod.outcome }}
+    steps: &build-steps
     - name: Install Ubuntu dependencies
       run: |
         sudo apt-get update -y
@@ -93,11 +105,13 @@ jobs:
         fetch-depth: 0
         filter: blob:none
         submodules: recursive
+        persist-credentials: false
     - name: Checkout workflows repo
       uses: actions/checkout@v5
       with:
         repository: ${{ job.workflow_repository }}
         ref: ${{ job.workflow_sha }}
+        persist-credentials: false
         path: .gtnh-workflows
         fetch-depth: 1
     - name: Keep the workflow's own files out of git status
@@ -106,7 +120,7 @@ jobs:
 
     - name: Find external-deps artifact for this run
       id: find-artifact
-      if: ${{ inputs.external-deps-inclusion }}
+      if: ${{ inputs.external-deps-inclusion && inputs.access == 'read' }}
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
@@ -128,7 +142,7 @@ jobs:
         github-token: ${{ secrets.GITHUB_TOKEN }}
 
     - name: Install external deps to local maven
-      if: ${{ inputs.external-deps-inclusion && hashFiles('./.packscripts/**') != '' }}
+      if: ${{ inputs.external-deps-inclusion && inputs.access == 'read' && hashFiles('./.packscripts/**') != '' }}
       run: |
         echo "Aquired build artifacts from rebuild job: " && ls -lahR ./.packscripts/
         bash .gtnh-workflows/scripts/upload-deps-to-localmaven.sh ./.packscripts/required_prs.json
@@ -223,8 +237,7 @@ jobs:
       run: python3 .gtnh-workflows/scripts/test_results.py publish
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        # Fork PRs get a read-only token: job summary only, no status or comment
-        CAN_PUBLISH: ${{ !github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository }}
+        CAN_PUBLISH: ${{ github.job != 'build-and-test' }}
         PR_NUMBER: ${{ github.event.pull_request.number }}
         REPORT_URL: ${{ steps.test_report.outputs.artifact-url }}
         DISABLE_COMMENT: ${{ inputs.disable-test-comment }}
@@ -242,7 +255,7 @@ jobs:
 
     - name: Attempt to make a PR fixing spotless errors
       if: >-
-        ${{ !inputs.disable-spotless-pr &&
+        ${{ inputs.access == 'spotless' && !inputs.disable-spotless-pr &&
         failure() && steps.build_mod.conclusion == 'failure' &&
         github.event_name == 'pull_request' &&
         github.event.pull_request.head.repo.full_name == github.repository }}
@@ -457,3 +470,30 @@ jobs:
         path: ${{ steps.find-artifacts.outputs.file_9 }}
         retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
         archive: false
+
+  status:
+    if: inputs.access == 'status'
+    name: ${{ inputs.access == 'status' && 'build-and-test' || 'Commit status' }}
+    permissions: {contents: read, actions: read, pull-requests: read, statuses: write}
+    runs-on: ubuntu-26.04
+    outputs:
+      built: ${{ steps.build_mod.outcome }}
+    steps: *build-steps
+
+  report:
+    if: inputs.access == 'report'
+    name: ${{ inputs.access == 'report' && 'build-and-test' || 'PR report' }}
+    permissions: {contents: read, actions: read, pull-requests: write, statuses: write}
+    runs-on: ubuntu-26.04
+    outputs:
+      built: ${{ steps.build_mod.outcome }}
+    steps: *build-steps
+
+  spotless:
+    if: inputs.access == 'spotless'
+    name: ${{ inputs.access == 'spotless' && 'build-and-test' || 'Spotless and PR report' }}
+    permissions: {contents: write, actions: read, pull-requests: write, statuses: write}
+    runs-on: ubuntu-26.04
+    outputs:
+      built: ${{ steps.build_mod.outcome }}
+    steps: *build-steps

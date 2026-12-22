@@ -37,3 +37,15 @@ jobs:
           test "$(git rev-parse HEAD)" = "$REV"
         env:
           REV: ${{ job.workflow_sha }}
+      - name: Verify writer lookup using the read-only runner token
+        if: github.event_name == 'push' && github.event.sender.type == 'User'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          from tools.resolve import DEFAULT, build_access
+          event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+          assert build_access(os.environ, event, DEFAULT) == "status"
+          PY

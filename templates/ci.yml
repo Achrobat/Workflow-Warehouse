@@ -9,7 +9,7 @@ jobs:
   ci:
     name: PR
     if: github.ref_type != 'tag'
-    permissions: {actions: read, contents: write, issues: write, pull-requests: write}
+    permissions: {actions: read, contents: write, issues: write, pull-requests: write, statuses: write}
     uses: GTNewHorizons/Workflow-Warehouse/.github/workflows/router.yml@main
   tag:
     if: >-

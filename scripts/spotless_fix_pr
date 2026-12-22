@@ -5,7 +5,7 @@ set -euo pipefail
 GRADLEW="${GRADLEW:-./gradlew}"
 
 git reset --hard
-git checkout "${PR_BRANCH}"
+git checkout --detach "${HEAD_SHA}"
 
 if ! probe_output="$("${GRADLEW}" --build-cache -q help --task spotlessApply 2>&1)"; then
   if grep -q "Task 'spotlessApply' not found" <<< "${probe_output}"; then
@@ -28,7 +28,7 @@ git config user.name "GitHub GTNH Actions"
 git config user.email "<>"
 git switch -c "${FIXED_BRANCH}"
 git commit -am "spotlessApply"
-git push --force-with-lease origin "${FIXED_BRANCH}"
+git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push --force-with-lease origin "${FIXED_BRANCH}"
 gh pr create \
   --head "${FIXED_BRANCH}" \
   --base "${PR_BRANCH}" \
