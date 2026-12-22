@@ -1,0 +1,12 @@
+name: Post-build checks
+on:
+  workflow_run:
+    workflows: [Build and test]
+    types: [completed]
+permissions: {contents: read, actions: write, pull-requests: read, statuses: write}
+jobs:
+  post:
+    if: >-
+      github.repository_owner == 'GTNewHorizons' && github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.path == '.github/workflows/build-and-test.yml'
+    uses: GTNewHorizons/Workflow-Warehouse/.github/workflows/post-build.yml@main

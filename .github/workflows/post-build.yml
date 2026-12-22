@@ -1,0 +1,17 @@
+name: Post-build checks
+on: workflow_call
+permissions: {}
+jobs:
+  plan:
+    permissions: {actions: read, contents: read, pull-requests: read}
+    uses: ./.github/workflows/plan.yml
+  daily:
+    needs: plan
+    if: fromJSON(needs.plan.outputs.plan).daily
+    permissions: {actions: read, contents: read, pull-requests: read, statuses: write}
+    uses: ./.github/workflows/latest-daily-integration-test.yml
+  rebuild:
+    needs: plan
+    if: fromJSON(needs.plan.outputs.plan).rebuild && github.event.workflow_run.head_repository.full_name == github.repository
+    permissions: {actions: write, contents: read, pull-requests: read, statuses: write}
+    uses: ./.github/workflows/trigger-rebuild-with-deps.yml
