@@ -35,7 +35,7 @@ class Routing(unittest.TestCase):
             self.assertEqual(sum(text.startswith("name: Build and test\n") for text in files.values()), int("build" in row["enable"]))
 
     def test_invalid_config(self):
-        with self.assertRaises(KeyError):
+        with self.assertRaises(ValueError):
             render("unknown/project")
         for row in [{"enable":["missing"]},{"enable":["daily"]},{"enable":["build"],"disabled":["build"]},
                     {"enable":["release"],"release":{"workspace":"unapproved"}},

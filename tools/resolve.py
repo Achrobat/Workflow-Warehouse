@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BRANCHES = ["master", "main", "release/**"]
-ROUTES = set("build images release labels gate upstream daily rebuild reviews linkage".split())
+ROUTES = set("build images release labels gate daily rebuild reviews linkage".split())
 PUBLISH = ["MAVEN_USER", "MAVEN_PASSWORD", "CURSEFORGE_TOKEN", "MODRINTH_TOKEN"]
 DEFAULT = {
     "timeout": 90, "workspace": "setupCIWorkspace", "client-only": False,
@@ -19,8 +19,87 @@ DEFAULT = {
 }
 
 
+CHOICES = {
+    "Build and Test": ["build"],
+    "Linkage Check": ["linkage"],
+    "Label Tests": ["labels"],
+    "Optimize Images": ["images"],
+    "Fullpack Test": ["gate", "daily", "rebuild"],
+    "Release Tags": ["release"],
+    "None": [],
+}
+
+
+def select(values, *, external=False):
+    if (not isinstance(values, list) or not values
+            or any(not isinstance(v, str) or v not in CHOICES for v in values)
+            or len(set(values)) != len(values)):
+        raise ValueError("Expected distinct Org-Workflows choices")
+    if "None" in values and len(values) != 1:
+        raise ValueError("Select None by itself")
+    routes = [route for choice in values for route in CHOICES[choice]]
+    if external and set(routes) - {"build", "images"}:
+        raise ValueError("External callers support Build and Test and Optimize Images only")
+    if {"daily", "linkage"}.intersection(routes) and "build" not in routes:
+        raise ValueError("Fullpack Test and Linkage Check require Build and Test")
+    return {"enable": routes}
+
+
+def property_choices(repo):
+    try:
+        raw = subprocess.check_output(
+            ["gh", "api", f"repos/{repo}/properties/values"], timeout=20)
+        props = json.loads(raw)
+    except (subprocess.SubprocessError, OSError, ValueError) as error:
+        raise ValueError("Could not read Org-Workflows. Check repository metadata access.") from error
+    if not isinstance(props, list) or any(not isinstance(p, dict) for p in props):
+        raise ValueError("Invalid repository properties")
+    matches = [p for p in props if p.get("property_name") == "Org-Workflows"]
+    if len(matches) != 1 or "value" not in matches[0]:
+        raise ValueError("Missing or ambiguous Org-Workflows property")
+    return matches[0]["value"]
+
+
+def enrollment(repo, table, workflows="", *, preview=None):
+    if not re.fullmatch(r"[a-zA-Z0-9_-]+/[a-zA-Z0-9_.-]+", repo) or repo.split("/")[1] in (".", ".."):
+        raise ValueError("Expected owner/repository")
+    key = next((name for name in table if name.lower() == repo.lower()), None)
+    if key is not None:
+        row = table[key]
+        validate(row)
+        if row.get("manual_review"):
+            raise ValueError("Reconcile custom jobs and archival status before enabling")
+        return row
+    if repo.lower().startswith("gtnewhorizons/"):
+        if workflows:
+            raise ValueError("Use Org-Workflows for unlisted GTNH repositories")
+        return select(property_choices(repo) if preview is None else preview)
+    if not workflows:
+        raise ValueError("External repositories need explicit workflows")
+    return select(json.loads(workflows), external=True)
+
+
+def settings(raw):
+    def unique(pairs):
+        if len(dict(pairs)) != len(pairs):
+            raise ValueError("Duplicate build setting")
+        return dict(pairs)
+
+    opts = json.loads(raw or "{}", object_pairs_hook=unique)
+    if not isinstance(opts, dict) or opts.keys() - {"timeout", "java-distribution", "cache-rfg"}:
+        raise ValueError("Unknown build setting")
+    timeout = opts.get("timeout", DEFAULT["timeout"])
+    if type(timeout) is not int or not 30 <= timeout <= 600:
+        raise ValueError("Server timeout must be an integer from 30 to 600 seconds")
+    if opts.get("java-distribution", DEFAULT["java-distribution"]) not in ("temurin", "zulu"):
+        raise ValueError("Choose temurin or zulu")
+    if type(opts.get("cache-rfg", False)) is not bool:
+        raise ValueError("cache-rfg must be a boolean")
+    return opts
+
+
 def validate(row):
-    if row.keys() - {"enable", "disabled", "manual_review", "build", "release", "upstream"}:
+    if row.keys() - {"enable", "disabled", "manual_review", "build", "release"}:
         raise ValueError("Unknown setting")
     enabled = row["enable"]
     disabled = row.get("disabled", [])
@@ -31,8 +110,7 @@ def validate(row):
     if set(enabled) & {"daily", "rebuild", "linkage"} and "build" not in enabled:
         raise ValueError("Post-build checks need a build")
     options = {"build": {**DEFAULT, "branches": BRANCHES, "merge_group": False, "secret_names": []},
-               "release": {"workspace": DEFAULT["workspace"], "tags": ["*"], "secret_names": PUBLISH},
-               "upstream": {"upstream": "", "auto_close": False}}
+               "release": {"workspace": DEFAULT["workspace"], "tags": ["*"], "secret_names": PUBLISH}}
     for kind, fields in options.items():
         for key, value in row.get(kind, {}).items():
             if key not in fields or type(value) is not type(fields[key]):
@@ -45,8 +123,6 @@ def validate(row):
                 for pattern in value:
                     if not re.fullmatch(r"!?[a-zA-Z0-9_./*-]+", pattern):
                         raise ValueError("Unsupported ref filter")
-    if "upstream" in enabled and not row.get("upstream", {}).get("upstream","").startswith("https://github.com/"):
-        raise ValueError("Missing upstream repository")
 
 
 def matches(name, patterns):
@@ -91,7 +167,9 @@ def changed_png(repo, event):
     return any(f["filename"].endswith(".png") for f in files)
 
 
-def resolve(row, event, data, ref, png, scope="all"):
+def resolve(row, event, data, ref, png, scope="all", *, overrides=""):
+    if scope not in ("all", "extras", "producer"):
+        raise ValueError("Unknown scope")
     validate(row)
     if row.get("manual_review") is True:
         raise ValueError("Review local jobs, access or archival status before enabling")
@@ -117,16 +195,17 @@ def resolve(row, event, data, ref, png, scope="all"):
         plan["build"] = regular and matches(branch, build.get("branches", BRANCHES))
         plan["gate"] = regular and pr and matches(branch, BRANCHES)
         plan["reviews"] = pr
-        plan["upstream"] = pr and data["action"] == "opened"
         if scope != "producer" and "images" in active and regular and matches(branch, BRANCHES):
             plan["images"] = png()
     if scope == "producer":
         active &= {"build"}
     elif scope == "extras":
         active -= {"build"}
+    if plan["build"] and "build" in active:
+        opts.update(settings(overrides))
     return {**{k: v and k in active for k,v in plan.items()}, "options": opts,
             "workspace": release.get("workspace",DEFAULT["workspace"]),
-            "secrets":release.get("secret_names",PUBLISH), "comment":row.get("upstream",{})}
+            "secrets":release.get("secret_names",PUBLISH)}
 
 
 def build_access(env, data, options):
@@ -167,15 +246,38 @@ def build_access(env, data, options):
     return "status" if options["disable-test-comment"] else "report"
 
 
+def check_scope(env, row):
+    scope = env.get("SCOPE", "all")
+    event = env["GITHUB_EVENT_NAME"]
+    if event not in {"pull_request", "merge_group", "push"} or env["GITHUB_REF"].startswith("refs/tags/"):
+        return
+    if scope == "all":
+        if {"daily", "rebuild", "linkage"}.intersection(row["enable"]):
+            raise ValueError("Install build-and-test.yml, checks.yml and the selected completion listeners")
+        return
+    expected = {"producer": "build-and-test.yml", "extras": "checks.yml"}.get(scope)
+    path = env.get("GITHUB_WORKFLOW_REF", "").partition("@")[0]
+    if not expected or path != f"{env['GITHUB_REPOSITORY']}/.github/workflows/{expected}":
+        raise ValueError("Invalid split workflow caller")
+
+
 def main():
     env = os.environ
     repo = env["GITHUB_REPOSITORY"]
     table = tomllib.loads((ROOT / "routes.toml").read_text("utf8"))
+    row = enrollment(repo, table, env.get("LOCAL_WORKFLOWS", ""))
+    if env.get("CHECK_LABELS") == "true":
+        if "labels" not in row["enable"]:
+            raise ValueError("Label Tests are not enabled for this repository")
+        return
+    check_scope(env, row)
     data = json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text("utf8"))
-    plan = resolve(table[repo], env["GITHUB_EVENT_NAME"], data, env["GITHUB_REF"],
-                   lambda: changed_png(repo, data), env.get("SCOPE", "all"))
+    plan = resolve(row, env["GITHUB_EVENT_NAME"], data, env["GITHUB_REF"],
+                   lambda: changed_png(repo, data), env.get("SCOPE", "all"),
+                   overrides=env.get("BUILD_SETTINGS", ""))
     if plan["build"]:
-        plan["access"] = build_access(env, data, plan["options"])
+        plan["access"] = (build_access(env, data, plan["options"])
+                          if repo.lower().startswith("gtnewhorizons/") else "read")
     if env["GITHUB_EVENT_NAME"] == "workflow_run" and any(plan[k] for k in ("linkage","rebuild","daily")):
         run = data["workflow_run"]
         current = json.loads(subprocess.check_output(["gh","api", f"repos/{repo}/actions/runs/{int(run['id'])}"]))

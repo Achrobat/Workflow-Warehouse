@@ -2,6 +2,9 @@ name: Resolve routes
 on:
   workflow_call:
     inputs:
+      workflows:
+        type: string
+        default: ''
       scope:
         type: string
         default: all
@@ -33,3 +36,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SCOPE: ${{ inputs.scope }}
+          LOCAL_WORKFLOWS: ${{ inputs.workflows }}
+          BUILD_SETTINGS: ${{ vars.WAREHOUSE_BUILD_SETTINGS }}

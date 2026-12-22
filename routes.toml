@@ -505,9 +505,8 @@ enable = ["build", "release", "labels"]
 build.timeout = 150
 
 ["GTNewHorizons/Mobs-Info"]
-enable = ["build", "images", "upstream"]
+enable = ["build", "images"]
 build.timeout = 150
-upstream.upstream = "https://github.com/kuba6000/Mobs-Info"
 
 ["GTNewHorizons/ModernMarkings"]
 enable = ["build", "images", "release", "labels"]

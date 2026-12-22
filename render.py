@@ -4,18 +4,19 @@ import json
 from pathlib import Path
 import re
 import tomllib
-from tools.resolve import ROOT, BRANCHES, validate
+from tools.resolve import ROOT, BRANCHES, enrollment
 
 
-def render(repo, hub="GTNewHorizons/Workflow-Warehouse@main"):
-    if not re.fullmatch(r"[\w.-]+/[\w.-]+@[\w./-]+", hub):
+def render(repo, hub="GTNewHorizons/Workflow-Warehouse@main", *, choices=None):
+    if ".." in hub or not re.fullmatch(r"[\w-]+/[\w.-]+@[\w-][\w./-]*", hub):
         raise ValueError("Use owner/repository@ref")
     target, ref = hub.split("@")
     table = tomllib.loads((ROOT / "routes.toml").read_text("utf8"))
-    row = table[repo]
-    validate(row)
-    if row.get("manual_review"):
-        raise ValueError("Reconcile custom jobs and archival status first")
+    external = not repo.lower().startswith("gtnewhorizons/")
+    local = json.dumps(choices) if external and choices is not None else ""
+    if choices is None and repo.lower() not in {name.lower() for name in table}:
+        raise ValueError("Pass --workflows with the intended selections for an unlisted repository")
+    row = enrollment(repo, table, local, preview=choices)
     active = set(row["enable"])
 
     def template(name):
@@ -24,6 +25,9 @@ def render(repo, hub="GTNewHorizons/Workflow-Warehouse@main"):
 
     files = {}
     ci = template("ci.yml")
+    ci = "".join(line for line in ci.splitlines(True) if not line.startswith("    #"))
+    if external:
+        ci = ci.replace("/router.yml@" + ref, "/router.yml@" + ref + f"\n    with:\n      workflows: '{local}'")
     if not active & {"daily","rebuild","linkage"} and "build" not in active:
         ci = ci.replace("name: Build and test", "name: Other checks")
     if "release" not in active:
@@ -60,8 +64,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repository")
     parser.add_argument("--hub", default="GTNewHorizons/Workflow-Warehouse@main")
+    parser.add_argument("--workflows", nargs="+", help="Preview choices for an unlisted repo, one quoted name per choice")
     args = parser.parse_args()
-    files = render(args.repository, args.hub)
+    files = render(args.repository, args.hub, choices=args.workflows)
     folder = ROOT / "out" / args.repository
     folder.mkdir(parents=True, exist_ok=False)
     for filename, text in files.items():

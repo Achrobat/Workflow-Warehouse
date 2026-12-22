@@ -28,14 +28,10 @@ jobs:
           persist-credentials: false
           path: warehouse
       - name: Check enrollment
-        run: |
-          python3 - <<'PY'
-          import os,tomllib
-          with open('warehouse/routes.toml','rb') as f:
-              row=tomllib.load(f)[os.environ['GITHUB_REPOSITORY']]
-          if row.get('manual_review') or 'labels' not in row['enable']:
-              raise SystemExit('Resolve enrollment before installing this caller')
-          PY
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECK_LABELS: 'true'
+        run: python3 warehouse/tools/resolve.py
       - uses: actions/checkout@v5
         with:
           repository: GTNewHorizons/Label-Sync-GTNH

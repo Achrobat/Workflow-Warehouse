@@ -2,6 +2,9 @@ name: Router
 on:
   workflow_call:
     inputs:
+      workflows:
+        type: string
+        default: ''
       scope:
         type: string
         default: all
@@ -12,6 +15,7 @@ jobs:
     uses: ./.github/workflows/plan.yml
     with:
       scope: ${{ inputs.scope }}
+      workflows: ${{ inputs.workflows }}
   build:
     needs: plan
     if: fromJSON(needs.plan.outputs.plan).build
@@ -37,9 +41,10 @@ jobs:
       java-distribution: ${{ fromJSON(needs.plan.outputs.plan).options.java-distribution }}
       cache-rfg: ${{ fromJSON(needs.plan.outputs.plan).options.cache-rfg }}
   result:
-    name: Required build
+    # Never emit a passing or skipped required context for an unselected build.
+    name: ${{ needs.plan.result == 'success' && !fromJSON(needs.plan.outputs.plan).build && 'No build scheduled' || 'Required build' }}
     needs: [plan, build]
-    if: always() && inputs.scope != 'extras'
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Reject missing decisions or an incomplete selected build
@@ -56,8 +61,13 @@ jobs:
           ' <<<"$PLAN"
   images:
     needs: plan
-    if: fromJSON(needs.plan.outputs.plan).images
+    if: github.repository_owner == 'GTNewHorizons' && fromJSON(needs.plan.outputs.plan).images
     permissions: {contents: write, pull-requests: write}
+    uses: ./.github/workflows/optimize-images.yml
+  preview-images:
+    needs: plan
+    if: github.repository_owner != 'GTNewHorizons' && fromJSON(needs.plan.outputs.plan).images
+    permissions: {contents: read}
     uses: ./.github/workflows/optimize-images.yml
   gate:
     needs: plan
@@ -69,11 +79,3 @@ jobs:
     if: fromJSON(needs.plan.outputs.plan).reviews
     permissions: {pull-requests: read}
     uses: ./.github/workflows/label-reviews.yml
-  upstream:
-    needs: plan
-    if: fromJSON(needs.plan.outputs.plan).upstream
-    permissions: {pull-requests: write, issues: write}
-    uses: ./.github/workflows/upstream_commentor.yml
-    with:
-      upstream: ${{ fromJSON(needs.plan.outputs.plan).comment.upstream }}
-      auto_close: ${{ fromJSON(needs.plan.outputs.plan).comment.auto_close || false }}

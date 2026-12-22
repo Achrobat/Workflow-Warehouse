@@ -9,8 +9,11 @@ jobs:
   ci:
     name: PR
     if: github.ref_type != 'tag'
-    permissions: {actions: read, contents: write, issues: write, pull-requests: write, statuses: write}
+    permissions: {actions: read, contents: write, pull-requests: write, statuses: write}
     uses: GTNewHorizons/Workflow-Warehouse/.github/workflows/router.yml@main
+    # Outside GTNH only. Configure build settings in WAREHOUSE_BUILD_SETTINGS.
+    # with:
+    #   workflows: '["Build and Test", "Optimize Images"]'
   tag:
     if: >-
       github.repository_owner == 'GTNewHorizons' && github.event_name == 'push' &&
