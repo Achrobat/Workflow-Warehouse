@@ -1,0 +1,100 @@
+import json
+import tomllib
+import unittest
+from unittest.mock import patch
+
+from render import render
+from tools.resolve import ROOT, ROUTES, changed_png, matches, resolve, validate
+
+ROWS = tomllib.loads((ROOT / "routes.toml").read_text("utf8"))
+PR = {"action":"opened", "pull_request":{"base":{"ref":"master"}}}
+
+
+def plan(name, event="pull_request", payload=PR, ref="refs/pull/1/merge", png=False, scope="all"):
+    return resolve(ROWS["GTNewHorizons/"+name],event,payload,ref,lambda:png,scope)
+
+
+class Routing(unittest.TestCase):
+    def test_every_destination(self):
+        for name, row in ROWS.items():
+            validate(row)
+            if row.get("manual_review"):
+                with self.assertRaises(ValueError):
+                    render(name)
+                continue
+            files = render(name, "test/portable@v1")
+            self.assertEqual("label-test.yml" in files, "labels" in row["enable"])
+            self.assertEqual("label-test-review-refresh.yml" in files, "labels" in row["enable"])
+            self.assertEqual("linkage-check.yml" in files, "linkage" in row["enable"])
+            if "post-build.yml" in files:
+                self.assertIn("    branches: ", files["build-and-test.yml"])
+                self.assertNotIn("scope: producer", files["checks.yml"])
+            for text in files.values():
+                self.assertNotIn("GTNewHorizons/Workflow-Warehouse", text)
+                self.assertNotIn("secrets: inherit", text)
+            self.assertEqual(sum(text.startswith("name: Build and test\n") for text in files.values()), int("build" in row["enable"]))
+
+    def test_invalid_config(self):
+        with self.assertRaises(KeyError):
+            render("unknown/project")
+        for row in [{"enable":["missing"]},{"enable":["daily"]},{"enable":["build"],"disabled":["build"]},
+                    {"enable":["release"],"release":{"workspace":"unapproved"}},
+                    {"enable":["build"],"build":{"client-only":"yes"}}]:
+            with self.assertRaises(ValueError):
+                validate(row)
+
+    def test_images_and_build(self):
+        self.assertTrue(plan("GT5-Unofficial",png=True)["images"])
+        self.assertFalse(plan("GT5-Unofficial")["images"])
+        self.assertTrue(plan("GT5-Unofficial")["build"])
+        self.assertFalse(plan("oauth",png=True)["images"])
+        self.assertFalse(plan("GT5-Unofficial",payload={**PR,"action":"labeled"})["build"])
+        self.assertTrue(plan("GT5-Unofficial","merge_group",{"action":"checks_requested"})["build"])
+        self.assertFalse(plan("Hodgepodge","merge_group",{"action":"checks_requested"})["build"])
+
+    def test_ref_filters(self):
+        for ref, expected in [("refs/heads/release/foo/bar",True),("refs/heads/other",False)]:
+            self.assertEqual(plan("GT5-Unofficial","push",{},ref)["build"],expected)
+        for ref, expected in [("refs/tags/v1",True),("refs/tags/v1/test",False)]:
+            p = plan("GT5-Unofficial","push",{},ref)
+            self.assertEqual(p["release"], expected)
+            self.assertFalse(p["build"])
+        self.assertFalse(matches("tracy-v1", ROWS["GTNewHorizons/Angelica"]["release"]["tags"]))
+        self.assertFalse(plan("GT5-Unofficial","push",{"deleted":True},"refs/tags/v1")["release"])
+
+    def test_post_build_isolation(self):
+        repo = "Applied-Energistics-2-NH"
+        self.assertTrue(plan(repo,scope="producer")["build"])
+        self.assertFalse(plan(repo,png=True,scope="producer")["images"])
+        self.assertFalse(plan(repo,scope="extras")["build"])
+        self.assertTrue(plan(repo,png=True,scope="extras")["images"])
+        run = dict(event="pull_request",name="Build and test",path=".github/workflows/build-and-test.yml",
+                   run_attempt=1,conclusion="failure")
+        def post(**kw):
+            return plan(repo,"workflow_run",{"action":"completed","workflow_run":dict(run,**kw)})
+        self.assertTrue(post()["rebuild"])
+        self.assertTrue(post(conclusion="success")["daily"])
+        self.assertFalse(post(conclusion="success")["linkage"])
+        self.assertFalse(post(run_attempt=2)["rebuild"])
+        for kw in (dict(event="workflow_run"),dict(path=".github/workflows/checks.yml"),dict(event="push")):
+            self.assertFalse(any(post(**kw)[k] for k in ROUTES))
+
+    @patch("tools.resolve.subprocess.check_output")
+    def test_file_list(self, get):
+        pr=dict(number=10,changed_files=1,head={"sha":"a"},base={"sha":"b"})
+        for path, expected in [("icon.png",True),("icon.PNG",False),("README",False)]:
+            get.side_effect=map(json.dumps,[pr,[{"filename":path}],pr])
+            self.assertEqual(changed_png("owner/repo",{"pull_request":pr}),expected)
+        get.side_effect=map(json.dumps,[pr,[{"filename":"README"}],dict(pr,head={"sha":"c"})])
+        with self.assertRaises(ValueError):
+            changed_png("owner/repo",{"pull_request":pr})
+
+    def test_scoped_privileges(self):
+        ci = (ROOT/"templates/ci.yml").read_text()
+        self.assertNotIn("secrets:", ci.split("\n  tag:")[0])
+        self.assertIn("github.ref_type == 'tag'", ci)
+        leaf = (ROOT/".github/workflows/release-tags.yml").read_text()
+        self.assertIn("github.repository_owner == 'GTNewHorizons'",leaf)
+        self.assertIn("WAREHOUSE_PUBLISH == 'enabled'",leaf)
+        self.assertIn("LABEL_TEST_WORKFLOW_PATH: label-test.yml",(ROOT/".github/workflows/label-test.yml").read_text())
+        self.assertIn("github.event.workflow_run.id",(ROOT/".github/workflows/linkage-check.yml").read_text())

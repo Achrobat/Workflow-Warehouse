@@ -1,0 +1,39 @@
+name: Verify warehouse
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -v
+      - name: Render a deployment preview
+        run: python3 render.py GTNewHorizons/Hodgepodge
+  trusted-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            tools
+            routes.toml
+          sparse-checkout-cone-mode: false
+      - name: Confirm the routing files are available
+        run: |
+          test -s tools/resolve.py
+          test -s routes.toml
+          test "$(git rev-parse HEAD)" = "$REV"
+        env:
+          REV: ${{ job.workflow_sha }}
