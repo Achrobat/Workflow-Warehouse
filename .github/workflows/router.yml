@@ -1,0 +1,69 @@
+name: Router
+on:
+  workflow_call:
+    inputs:
+      scope:
+        type: string
+        default: all
+permissions: {}
+jobs:
+  plan:
+    permissions: {contents: read, actions: read, pull-requests: read}
+    uses: ./.github/workflows/plan.yml
+    with:
+      scope: ${{ inputs.scope }}
+  build:
+    needs: plan
+    if: fromJSON(needs.plan.outputs.plan).build
+    permissions: {contents: read, actions: read, pull-requests: read}
+    uses: ./.github/workflows/build-and-test.yml
+    with:
+      timeout: ${{ fromJSON(needs.plan.outputs.plan).options.timeout }}
+      workspace: ${{ fromJSON(needs.plan.outputs.plan).options.workspace }}
+      client-only: ${{ fromJSON(needs.plan.outputs.plan).options.client-only }}
+      disable-server-auto-stop: ${{ fromJSON(needs.plan.outputs.plan).options.disable-server-auto-stop }}
+      disable-spotless-pr: ${{ fromJSON(needs.plan.outputs.plan).options.disable-spotless-pr }}
+      disable-test-comment: ${{ fromJSON(needs.plan.outputs.plan).options.disable-test-comment }}
+      horizonqa: ${{ fromJSON(needs.plan.outputs.plan).options.horizonqa }}
+      horizonqa-tests: ${{ fromJSON(needs.plan.outputs.plan).options.horizonqa-tests }}
+      horizonqa-allow-no-tests: ${{ fromJSON(needs.plan.outputs.plan).options.horizonqa-allow-no-tests }}
+      external-deps-inclusion: ${{ fromJSON(needs.plan.outputs.plan).options.external-deps-inclusion }}
+      java-distribution: ${{ fromJSON(needs.plan.outputs.plan).options.java-distribution }}
+      cache-rfg: ${{ fromJSON(needs.plan.outputs.plan).options.cache-rfg }}
+  result:
+    name: Required build
+    needs: [plan, build]
+    if: always() && inputs.scope != 'extras'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject missing decisions or an incomplete selected build
+        env:
+          PLAN: ${{ needs.plan.outputs.plan }}
+          DECISION: ${{ needs.plan.result }}
+          BUILD: ${{ needs.build.result }}
+        run: |
+          test "$DECISION" = success
+          jq -e --arg job "$BUILD" '(.build == false and $job == "skipped") or (.build == true and $job == "success")' <<<"$PLAN"
+  images:
+    needs: plan
+    if: fromJSON(needs.plan.outputs.plan).images
+    permissions: {contents: write, pull-requests: write}
+    uses: ./.github/workflows/optimize-images.yml
+  gate:
+    needs: plan
+    if: fromJSON(needs.plan.outputs.plan).gate
+    permissions: {contents: read, actions: read, pull-requests: read}
+    uses: ./.github/workflows/gate-by-required.yml
+  reviews:
+    needs: plan
+    if: fromJSON(needs.plan.outputs.plan).reviews
+    permissions: {pull-requests: read}
+    uses: ./.github/workflows/label-reviews.yml
+  upstream:
+    needs: plan
+    if: fromJSON(needs.plan.outputs.plan).upstream
+    permissions: {pull-requests: write, issues: write}
+    uses: ./.github/workflows/upstream_commentor.yml
+    with:
+      upstream: ${{ fromJSON(needs.plan.outputs.plan).comment.upstream }}
+      auto_close: ${{ fromJSON(needs.plan.outputs.plan).comment.auto_close || false }}

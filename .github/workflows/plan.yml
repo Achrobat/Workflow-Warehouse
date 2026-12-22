@@ -1,0 +1,35 @@
+name: Resolve routes
+on:
+  workflow_call:
+    inputs:
+      scope:
+        type: string
+        default: all
+    outputs:
+      plan:
+        value: ${{ jobs.resolve.outputs.plan }}
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      plan: ${{ steps.select.outputs.plan }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            tools
+            routes.toml
+          sparse-checkout-cone-mode: false
+      - id: select
+        run: python3 tools/resolve.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCOPE: ${{ inputs.scope }}

@@ -1,0 +1,25 @@
+name: Build and test
+on:
+  pull_request:
+  merge_group:
+    types: [checks_requested]
+  push:
+permissions: {}
+jobs:
+  ci:
+    name: PR
+    if: github.ref_type != 'tag'
+    permissions: {actions: read, contents: write, issues: write, pull-requests: write}
+    uses: GTNewHorizons/Workflow-Warehouse/.github/workflows/router.yml@main
+  tag:
+    if: >-
+      github.repository_owner == 'GTNewHorizons' && github.event_name == 'push' &&
+      github.ref_type == 'tag' && !github.event.deleted &&
+      vars.WAREHOUSE_PUBLISH == 'enabled'
+    permissions: {actions: read, contents: write, pull-requests: read}
+    uses: GTNewHorizons/Workflow-Warehouse/.github/workflows/release-router.yml@main
+    secrets:
+      MAVEN_USER: ${{ secrets.MAVEN_USER }}
+      MAVEN_PASSWORD: ${{ secrets.MAVEN_PASSWORD }}
+      CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
