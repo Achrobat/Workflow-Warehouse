@@ -1,0 +1,31 @@
+# Everything except the build, so a failure here never looks like a failed build to the post-build checks.
+name: Other checks
+on:
+  pull_request:
+  push:
+permissions: {}
+jobs:
+  checks:
+    if: github.ref_type != 'tag'
+    permissions: {actions: read, contents: write, pull-requests: write, statuses: write}
+    uses: GTNewHorizons/Workflow-Warehouse/.github/workflows/router.yml@main
+    with:
+      scope: extras
+  # Fullpack Test only. Rulesets require "check-required-prs / check-required-prs". Keep this job id.
+  check-required-prs:
+    if: github.event_name == 'pull_request'
+    permissions: {actions: read, contents: read, pull-requests: read}
+    uses: GTNewHorizons/Workflow-Warehouse/.github/workflows/gate-by-required.yml@main
+  tag:
+    if: >-
+      github.repository_owner == 'GTNewHorizons' && github.event_name == 'push' &&
+      github.ref_type == 'tag' && !github.event.deleted &&
+      vars.WAREHOUSE_PUBLISH == 'enabled'
+    permissions: {actions: read, contents: write, pull-requests: read}
+    uses: GTNewHorizons/Workflow-Warehouse/.github/workflows/release-router.yml@main
+    secrets:
+      MAVEN_USER: ${{ secrets.MAVEN_USER }}
+      MAVEN_PASSWORD: ${{ secrets.MAVEN_PASSWORD }}
+      CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+      BYTESEARCH_APP_KEY: ${{ secrets.BYTESEARCH_APP_KEY }}

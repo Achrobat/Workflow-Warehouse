@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from render import render
-from tools.resolve import ROOT, enrollment, main, property_choices, resolve, settings, select
+from tools.resolve import ROOT, ROUTES, enrollment, main, property_choices, resolve, settings, select
 
 TABLE = tomllib.loads((ROOT / "routes.toml").read_text())
 GT = "GTNewHorizons/"
@@ -64,7 +64,8 @@ class Enrollment(unittest.TestCase):
     def test_external(self):
         name = "other/mod"
         self.assertEqual(enrollment(name, {}, '["Build and Test"]')["enable"], ["build"])
-        for bad in ("", "null", "{}", "not JSON", '["Release Tags"]', '["Label Tests"]',
+        self.assertEqual(enrollment(name, {})["enable"], [])
+        for bad in ("null", "{}", "not JSON", '["Release Tags"]', '["Label Tests"]',
                     '["Build and Test","Fullpack Test"]', '["Build and Test","Linkage Check"]'):
             with self.assertRaises(ValueError):
                 enrollment(name, {}, bad)
@@ -87,9 +88,11 @@ class Enrollment(unittest.TestCase):
 
     def test_render(self):
         split = {"checks.yml","build-and-test.yml","post-build.yml"}
+        linkage = {"linkage-check.yml"}
         labels = {"label-test.yml","label-test-review-refresh.yml"}
-        self.assertEqual(set(render(AE)), split | labels)
-        self.assertEqual(set(render(GT5)), {"ci.yml"} | labels)
+        self.assertEqual(set(render(AE)), split | labels | linkage)
+        self.assertEqual(set(render(GT5)), split - {"post-build.yml"} | labels | linkage)
+        self.assertEqual(set(render(GT+"AFSU")), {"ci.yml"} | labels)
         self.assertEqual(set(render(NEW, choices=["Build and Test","Fullpack Test"])),split)
         files = render(NEW, choices=["Build and Test","Linkage Check","Label Tests"])
         self.assertIn("linkage-check.yml", files)
@@ -143,6 +146,13 @@ class Enrollment(unittest.TestCase):
             self.run_entry(AE, SCOPE="producer", GITHUB_WORKFLOW_REF=AE+"/.github/workflows/build-and-test.yml@refs/pull/1/merge",
                            BUILD_SETTINGS='{"disable-server-auto-stop":true}')
         lookup.assert_not_called()
+
+    def test_personal_fork(self):
+        # A fork inherits the caller with no selections, so pushes there must pass and run nothing.
+        for scope, name in [("all","ci.yml"),("producer","build-and-test.yml"),("extras","checks.yml")]:
+            plan = self.run_entry("someone/GT5-Unofficial", event="push", ref="refs/heads/master", SCOPE=scope,
+                                  GITHUB_WORKFLOW_REF="someone/GT5-Unofficial/.github/workflows/"+name+"@refs/heads/master")
+            self.assertFalse(any(plan[k] for k in ROUTES))
 
     @patch("tools.resolve.build_access", side_effect=AssertionError("external write path"))
     def test_external_read_only(self, access):

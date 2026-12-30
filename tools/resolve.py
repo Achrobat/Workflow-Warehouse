@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BRANCHES = ["master", "main", "release/**"]
-ROUTES = set("build images release labels gate daily rebuild reviews linkage".split())
+ROUTES = set("build images release labels gate daily rebuild linkage".split())
 PUBLISH = ["MAVEN_USER", "MAVEN_PASSWORD", "CURSEFORGE_TOKEN", "MODRINTH_TOKEN"]
 DEFAULT = {
     "timeout": 90, "workspace": "setupCIWorkspace", "client-only": False,
@@ -75,7 +75,8 @@ def enrollment(repo, table, workflows="", *, preview=None):
             raise ValueError("Use Org-Workflows for unlisted GTNH repositories")
         return select(property_choices(repo) if preview is None else preview)
     if not workflows:
-        raise ValueError("External repositories need explicit workflows")
+        # Personal forks inherit the caller. Do nothing instead of failing every push.
+        return {"enable": []}
     return select(json.loads(workflows), external=True)
 
 
@@ -194,7 +195,6 @@ def resolve(row, event, data, ref, png, scope="all", *, overrides=""):
         regular = not pr or data["action"] in ("opened", "synchronize", "reopened")
         plan["build"] = regular and matches(branch, build.get("branches", BRANCHES))
         plan["gate"] = regular and pr and matches(branch, BRANCHES)
-        plan["reviews"] = pr
         if scope != "producer" and "images" in active and regular and matches(branch, BRANCHES):
             plan["images"] = png()
     if scope == "producer":
@@ -250,6 +250,8 @@ def check_scope(env, row):
     scope = env.get("SCOPE", "all")
     event = env["GITHUB_EVENT_NAME"]
     if event not in {"pull_request", "merge_group", "push"} or env["GITHUB_REF"].startswith("refs/tags/"):
+        return
+    if not row["enable"]:
         return
     if scope == "all":
         if {"daily", "rebuild", "linkage"}.intersection(row["enable"]):

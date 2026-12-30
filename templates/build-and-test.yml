@@ -1,0 +1,17 @@
+# Replaces ci.yml for repositories with Fullpack Test or Linkage Check. Install it with checks.yml.
+name: Build and test
+on:
+  pull_request:
+    branches: [master, main, "release/**"]
+  merge_group:
+    types: [checks_requested]
+  push:
+    branches: [master, main, "release/**"]
+permissions: {}
+jobs:
+  # Rulesets require "build-and-test / build-and-test". Keep this job id.
+  build-and-test:
+    permissions: {actions: read, contents: write, pull-requests: write, statuses: write}
+    uses: GTNewHorizons/Workflow-Warehouse/.github/workflows/router.yml@main
+    with:
+      scope: producer

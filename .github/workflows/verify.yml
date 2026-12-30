@@ -15,6 +15,10 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -v
+      - name: Confirm the runner token can read custom properties
+        run: gh api "repos/$GITHUB_REPOSITORY/properties/values"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Render a deployment preview
         run: python3 render.py GTNewHorizons/Hodgepodge
   trusted-source:
@@ -49,3 +53,23 @@ jobs:
           event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
           assert build_access(os.environ, event, DEFAULT) == "status"
           PY
+  # GitHub refuses to start this run if any entry point has a syntax, nesting or permission error.
+  # Nothing is selected for this repository, so they only plan.
+  start-router:
+    permissions: {actions: read, contents: write, pull-requests: write, statuses: write}
+    uses: ./.github/workflows/router.yml
+  start-release-router:
+    permissions: {actions: read, contents: write, pull-requests: read}
+    uses: ./.github/workflows/release-router.yml
+  start-gate-by-required:
+    permissions: {actions: read, contents: read, pull-requests: read}
+    uses: ./.github/workflows/gate-by-required.yml
+  start-post-build:
+    permissions: {actions: write, contents: read, pull-requests: read, statuses: write}
+    uses: ./.github/workflows/post-build.yml
+  start-linkage-check:
+    permissions: {actions: read, contents: read, issues: write, pull-requests: write, statuses: write}
+    uses: ./.github/workflows/linkage-check.yml
+  start-label-test:
+    permissions: {actions: write, contents: read, issues: read, pull-requests: read, statuses: write}
+    uses: ./.github/workflows/label-test.yml

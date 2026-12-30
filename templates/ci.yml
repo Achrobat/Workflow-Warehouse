@@ -1,3 +1,4 @@
+# For repositories without Fullpack Test or Linkage Check.
 name: Build and test
 on:
   pull_request:
@@ -6,8 +7,8 @@ on:
   push:
 permissions: {}
 jobs:
-  ci:
-    name: PR
+  # Rulesets require "build-and-test / build-and-test". Keep this job id.
+  build-and-test:
     if: github.ref_type != 'tag'
     permissions: {actions: read, contents: write, pull-requests: write, statuses: write}
     uses: GTNewHorizons/Workflow-Warehouse/.github/workflows/router.yml@main

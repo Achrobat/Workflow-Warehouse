@@ -74,7 +74,8 @@ class Routing(unittest.TestCase):
             return plan(repo,"workflow_run",{"action":"completed","workflow_run":dict(run,**kw)})
         self.assertTrue(post()["rebuild"])
         self.assertTrue(post(conclusion="success")["daily"])
-        self.assertFalse(post(conclusion="success")["linkage"])
+        self.assertTrue(post(conclusion="success")["linkage"])
+        self.assertFalse(post()["linkage"])
         self.assertFalse(post(run_attempt=2)["rebuild"])
         for kw in (dict(event="workflow_run"),dict(path=".github/workflows/checks.yml"),dict(event="push")):
             self.assertFalse(any(post(**kw)[k] for k in ROUTES))
@@ -88,6 +89,25 @@ class Routing(unittest.TestCase):
         get.side_effect=map(json.dumps,[pr,[{"filename":"README"}],dict(pr,head={"sha":"c"})])
         with self.assertRaises(ValueError):
             changed_png("owner/repo",{"pull_request":pr})
+
+    def test_required_check_names(self):
+        # GTNH rulesets match "<caller job> / <reusable job>" exactly. Renaming either one blocks every merge.
+        flows = ROOT/".github/workflows"
+        def job(text, name):
+            return ("\n"+text).split("\n  "+name+":\n")[1]
+        for name in ("GT5-Unofficial","Hodgepodge","Applied-Energistics-2-NH","AFSU"):
+            files = render("GTNewHorizons/"+name)
+            build = job(files.get("build-and-test.yml") or files["ci.yml"], "build-and-test")
+            self.assertIn("/router.yml@main", build.split("\n  tag:")[0])
+            self.assertNotIn("    name:", build.split("\n  tag:")[0])
+            self.assertIn("/label-test.yml@main", job(files["label-test.yml"], "label-test"))
+            self.assertEqual("  check-required-prs:\n" in "".join(files.values()), name in ("Hodgepodge","Applied-Energistics-2-NH"))
+        self.assertIn("|| 'build-and-test' }}", job((flows/"router.yml").read_text(), "result"))
+        gate = (flows/"gate-by-required.yml").read_text().split("    check-required-prs:\n")[1]
+        self.assertIn("|| 'check-required-prs' }}", gate)
+        self.assertIn("if: always()", gate)
+        self.assertIn("\n  label-test:\n", (flows/"label-test.yml").read_text())
+        self.assertIn("STATUS_CONTEXT: \"Test in latest daily\"", (flows/"latest-daily-integration-test.yml").read_text())
 
     def test_scoped_privileges(self):
         ci = (ROOT/"templates/ci.yml").read_text()

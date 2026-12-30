@@ -4,10 +4,24 @@ on:
   workflow_call:
 
 jobs:
+    plan:
+      permissions: {contents: read, actions: read, pull-requests: read}
+      uses: ./.github/workflows/plan.yml
+      with:
+        scope: extras
     check-required-prs:
+      # GTNH rulesets require "check-required-prs / check-required-prs". A skipped job would pass that rule.
+      name: ${{ needs.plan.result == 'success' && !fromJSON(needs.plan.outputs.plan).gate && 'No PR gate selected' || 'check-required-prs' }}
+      needs: plan
+      if: always()
+      permissions: {contents: read, actions: read, pull-requests: read}
       runs-on: ubuntu-26.04
       steps:
+        - name: Reject a missing decision
+          if: needs.plan.result != 'success'
+          run: exit 1
         - name: Check required PRs
+          if: needs.plan.result == 'success' && fromJSON(needs.plan.outputs.plan).gate
           uses: MalTeeez/packscripts@a89fe398d047ac9e2e165465a51096be4f9853cb
           env:
               NO_COLOR: 1

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import re
 import tomllib
-from tools.resolve import ROOT, BRANCHES, enrollment
+from tools.resolve import ROOT, enrollment
 
 
 def render(repo, hub="GTNewHorizons/Workflow-Warehouse@main", *, choices=None):
@@ -21,15 +21,19 @@ def render(repo, hub="GTNewHorizons/Workflow-Warehouse@main", *, choices=None):
 
     def template(name):
         source = (ROOT / "templates" / name).read_text("utf8")
+        source = "".join(line for line in source.splitlines(True) if not line.startswith("#"))
         return source.replace("GTNewHorizons/Workflow-Warehouse/", target + "/").replace("@main", "@" + ref)
 
     files = {}
-    ci = template("ci.yml")
+    split = bool(active & {"daily", "rebuild", "linkage"})
+    ci = template("checks.yml" if split else "ci.yml")
     ci = "".join(line for line in ci.splitlines(True) if not line.startswith("    #"))
     if external:
         ci = ci.replace("/router.yml@" + ref, "/router.yml@" + ref + f"\n    with:\n      workflows: '{local}'")
-    if not active & {"daily","rebuild","linkage"} and "build" not in active:
+    if "build" not in active:
         ci = ci.replace("name: Build and test", "name: Other checks")
+    if split and "gate" not in active:
+        ci = re.sub(r"  # Fullpack Test only.*?(?=  tag:)", "", ci, flags=re.S)
     if "release" not in active:
         ci = ci.split("\n  tag:")[0] + "\n"
     else:
@@ -37,17 +41,12 @@ def render(repo, hub="GTNewHorizons/Workflow-Warehouse@main", *, choices=None):
         if allowed is not None:
             ci = "".join(line for line in ci.splitlines(True)
                          if "secrets." not in line or line.strip().split(":")[0] in [*allowed, "BYTESEARCH_APP_KEY"])
-    if active & {"daily", "rebuild", "linkage"}:
-        # A failed side check must not change the build conclusion used by listeners.
-        producer = ci.split("\n  tag:")[0] + "\n    with:\n      scope: producer\n"
-        patterns = json.dumps(row.get("build", {}).get("branches", BRANCHES))
-        for event in ("push", "pull_request"):
-            producer = producer.replace(f"  {event}:\n", f"  {event}:\n    branches: {patterns}\n")
-        if not row.get("build", {}).get("merge_group"):
-            producer = producer.replace("  merge_group:\n    types: [checks_requested]\n", "")
+    if split:
+        producer = template("build-and-test.yml")
+        if "branches" in row.get("build", {}):
+            producer = producer.replace('[master, main, "release/**"]', json.dumps(row["build"]["branches"]))
         files["build-and-test.yml"] = producer
-        files["checks.yml"] = ci.replace("name: Build and test","name: Other checks").replace(
-            "/router.yml@" + ref, "/router.yml@" + ref + "\n    with:\n      scope: extras")
+        files["checks.yml"] = ci
         if active & {"daily","rebuild"}:
             files["post-build.yml"] = template("post-build.yml")
         if "linkage" in active:
