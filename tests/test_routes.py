@@ -107,4 +107,10 @@ class Routing(unittest.TestCase):
             if "release" in row["enable"] and not row.get("manual_review"):
                 self.assertEqual(sum(text.count(mapping) for text in render(name).values()), 1, name)
         self.assertIn("LABEL_TEST_WORKFLOW_PATH: label-test.yml",(ROOT/".github/workflows/label-test.yml").read_text())
-        self.assertIn("github.event.workflow_run.id",(ROOT/".github/workflows/linkage-check.yml").read_text())
+        linkage = (ROOT/".github/workflows/linkage-check.yml").read_text()
+        self.assertIn("github.event.workflow_run.id", linkage)
+        self.assertIn("vars.BYTESEARCH_LINKAGE_ENABLED != 'false'", linkage)
+        for text in (linkage, render("GTNewHorizons/Example", choices=["Build and Test","Linkage Check"])["linkage-check.yml"]):
+            self.assertNotIn("actions/checkout", text)
+            self.assertNotIn("secrets", text)
+        self.assertIn("unset GH_TOKEN\n          java -jar bytesearch.jar", linkage)

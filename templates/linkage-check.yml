@@ -11,5 +11,3 @@ jobs:
       github.event.workflow_run.path == '.github/workflows/build-and-test.yml' &&
       github.event.workflow_run.conclusion == 'success'
     uses: GTNewHorizons/Workflow-Warehouse/.github/workflows/linkage-check.yml@main
-    secrets:
-      BYTESEARCH_INDEX_TOKEN: ${{ secrets.BYTESEARCH_INDEX_TOKEN }}
