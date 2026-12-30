@@ -35,7 +35,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: GTNewHorizons/Label-Sync-GTNH
-          ref: 8e102f3626a5fe0175757aefe2cfeb96db0f9636
+          ref: b60b0aff8ab0bf4661f9e313a8fa209ae924c29b
           persist-credentials: false
           path: policy
       - uses: actions/setup-node@v6
