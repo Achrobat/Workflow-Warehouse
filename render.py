@@ -36,7 +36,7 @@ def render(repo, hub="GTNewHorizons/Workflow-Warehouse@main", *, choices=None):
         allowed = row.get("release", {}).get("secret_names")
         if allowed is not None:
             ci = "".join(line for line in ci.splitlines(True)
-                         if "secrets." not in line or line.strip().split(":")[0] in allowed)
+                         if "secrets." not in line or line.strip().split(":")[0] in [*allowed, "BYTESEARCH_APP_KEY"])
     if active & {"daily", "rebuild", "linkage"}:
         # A failed side check must not change the build conclusion used by listeners.
         producer = ci.split("\n  tag:")[0] + "\n    with:\n      scope: producer\n"

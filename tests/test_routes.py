@@ -96,5 +96,15 @@ class Routing(unittest.TestCase):
         leaf = (ROOT/".github/workflows/release-tags.yml").read_text()
         self.assertIn("github.repository_owner == 'GTNewHorizons'",leaf)
         self.assertIn("WAREHOUSE_PUBLISH == 'enabled'",leaf)
+        dispatch = leaf.split("\n  dispatch-index:\n")[1]
+        for guard in ("needs: build", "vars.BYTESEARCH_INDEX_ENABLED == 'true'",
+                      "needs.build.outputs.stable-release == 'true'", "permissions: {}"):
+            self.assertIn(guard, dispatch)
+        router = (ROOT/".github/workflows/release-router.yml").read_text()
+        mapping = "BYTESEARCH_APP_KEY: ${{ secrets.BYTESEARCH_APP_KEY }}"
+        self.assertIn(mapping, router)
+        for name, row in ROWS.items():
+            if "release" in row["enable"] and not row.get("manual_review"):
+                self.assertEqual(sum(text.count(mapping) for text in render(name).values()), 1, name)
         self.assertIn("LABEL_TEST_WORKFLOW_PATH: label-test.yml",(ROOT/".github/workflows/label-test.yml").read_text())
         self.assertIn("github.event.workflow_run.id",(ROOT/".github/workflows/linkage-check.yml").read_text())

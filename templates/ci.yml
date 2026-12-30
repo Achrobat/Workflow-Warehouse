@@ -26,3 +26,4 @@ jobs:
       MAVEN_PASSWORD: ${{ secrets.MAVEN_PASSWORD }}
       CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
       MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+      BYTESEARCH_APP_KEY: ${{ secrets.BYTESEARCH_APP_KEY }}
