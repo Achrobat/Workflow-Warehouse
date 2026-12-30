@@ -18,4 +18,4 @@ jobs:
     if: github.repository_owner == 'GTNewHorizons' && github.event_name != 'merge_group'
     uses: GTNewHorizons/Workflow-Warehouse/.github/workflows/label-test.yml@main
     secrets:
-      LABEL_APP_KEY: ${{ github.event_name == 'pull_request_target' && secrets.LABEL_APP_KEY || '' }}
+      LABEL_SYNC_APP_PRIVATE_KEY: ${{ github.event_name == 'pull_request_target' && secrets.LABEL_SYNC_APP_PRIVATE_KEY || '' }}

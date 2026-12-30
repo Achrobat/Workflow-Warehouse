@@ -73,6 +73,10 @@ class BuildPermissions(unittest.TestCase):
             permissions = leaf.split("\n  " + job + ":\n")[1].split("    permissions: {")[1].split("}")[0]
             self.assertEqual([x.split(":")[0] for x in permissions.split(", ") if x.endswith(": write")], expected)
         labels = (workflows/"label-test.yml").read_text()
+        caller = render("GTNewHorizons/GT5-Unofficial")["label-test.yml"]
+        for text in (labels, caller):
+            self.assertIn("secrets.LABEL_SYNC_APP_PRIVATE_KEY", text)
+            self.assertNotIn("LABEL_APP_", text)
         self.assertEqual([l.strip() for l in labels.splitlines() if l.strip().startswith("permission-")],
                          ["permission-members: read", "permission-issues: read", "permission-pull-requests: write"])
 

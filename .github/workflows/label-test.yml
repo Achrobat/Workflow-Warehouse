@@ -2,7 +2,7 @@ name: Label Test
 on:
   workflow_call:
     secrets:
-      LABEL_APP_KEY:
+      LABEL_SYNC_APP_PRIVATE_KEY:
         required: false
 permissions:
   actions: write
@@ -42,13 +42,24 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
+      - name: Read the app ID from the Label Sync config
+        id: app
+        if: github.event_name == 'pull_request_target'
+        working-directory: policy
+        run: |
+          node --input-type=module -e '
+            import { readJsonc } from "./scripts/lib/config-utils.mjs";
+            const { appId } = (await readJsonc("config/properties.jsonc")).authentication.githubApp;
+            if (!Number.isInteger(appId)) throw new Error("Label Sync has no app ID");
+            console.log(`id=${appId}`);
+          ' >> "$GITHUB_OUTPUT"
       - name: Authorize this repository only
         id: auth
         if: github.event_name == 'pull_request_target'
         uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
         with:
-          app-id: ${{ vars.LABEL_APP_ID }}
-          private-key: ${{ secrets.LABEL_APP_KEY }}
+          app-id: ${{ steps.app.outputs.id }}
+          private-key: ${{ secrets.LABEL_SYNC_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
           permission-members: read
