@@ -56,7 +56,7 @@ build.timeout = 150
 enable = ["build", "images", "release", "labels"]
 
 ["GTNewHorizons/Applied-Energistics-2-NH"]
-enable = ["build", "images", "release", "labels", "gate", "daily", "rebuild"]
+enable = ["build", "images", "release", "labels", "gate", "daily", "rebuild", "linkage"]
 build.timeout = 150
 build.horizonqa = true
 build.external-deps-inclusion = true
@@ -189,7 +189,7 @@ build.branches = ["master", "main", "release"]
 enable = ["build", "images", "release", "labels"]
 
 ["GTNewHorizons/Controlling"]
-enable = ["build", "release", "labels", "gate"]
+enable = ["build", "release", "labels"]
 
 ["GTNewHorizons/CookingForBlockheads"]
 enable = ["build", "images", "release", "labels"]
@@ -205,7 +205,7 @@ build.timeout = 150
 enable = ["build", "images", "release", "labels"]
 
 ["GTNewHorizons/CropsNH"]
-enable = ["build", "images", "release"]
+enable = ["build", "images", "release", "labels"]
 
 ["GTNewHorizons/CubicChunks1710"]
 enable = ["build", "release"]
@@ -355,7 +355,7 @@ enable = ["build", "images", "release", "labels"]
 enable = ["images", "labels"]
 
 ["GTNewHorizons/GT5-Unofficial"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 build.timeout = 150
 build.horizonqa = true
 build.java-distribution = "temurin"
