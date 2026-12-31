@@ -55,7 +55,7 @@ To change `timeout`, `java-distribution` or `cache-rfg` without a pull request h
 | `release.tags` | `*` | Tags to release |
 | `release.secret_names` | all four | Publishing secrets to use |
 
-Releases only run when the variable `WAREHOUSE_PUBLISH` is `enabled`. Remove the old release caller first, or both will publish the same tag.
+Releases run for repositories with `release` in `routes.toml`, or Release Tags in `Org-Workflows` if they aren't listed there. Remove the old release caller in the same pull request, or both will publish the same tag.
 
 **Linkage Check** runs unless the variable `BYTESEARCH_LINKAGE_ENABLED` is `false`. Remove the old Build and Test caller first, because it runs its own.
 

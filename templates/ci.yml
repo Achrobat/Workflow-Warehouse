@@ -21,8 +21,7 @@ jobs:
   tag:
     if: >-
       github.repository_owner == 'GTNewHorizons' && github.event_name == 'push' &&
-      github.ref_type == 'tag' && !github.event.deleted &&
-      vars.WAREHOUSE_PUBLISH == 'enabled'
+      github.ref_type == 'tag' && !github.event.deleted
     permissions: {actions: read, contents: write, pull-requests: read}
     uses: GTNewHorizons/Workflow-Warehouse/.github/workflows/release-router.yml@main
     secrets:

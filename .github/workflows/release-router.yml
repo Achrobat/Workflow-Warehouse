@@ -16,7 +16,7 @@ jobs:
     needs: plan
     if: >-
       github.repository_owner == 'GTNewHorizons' && github.event_name == 'push' &&
-      github.ref_type == 'tag' && vars.WAREHOUSE_PUBLISH == 'enabled' &&
+      github.ref_type == 'tag' &&
       fromJSON(needs.plan.outputs.plan).release
     permissions: {contents: write}
     uses: ./.github/workflows/release-tags.yml

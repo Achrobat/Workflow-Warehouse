@@ -144,12 +144,13 @@ class Routing(unittest.TestCase):
         self.assertIn("github.ref_type == 'tag'", ci)
         leaf = (ROOT/".github/workflows/release-tags.yml").read_text()
         self.assertIn("github.repository_owner == 'GTNewHorizons'",leaf)
-        self.assertIn("WAREHOUSE_PUBLISH == 'enabled'",leaf)
         dispatch = leaf.split("\n  dispatch-index:\n")[1]
         for guard in ("needs: build", "vars.BYTESEARCH_INDEX_ENABLED == 'true'",
                       "needs.build.outputs.stable-release == 'true'", "permissions: {}"):
             self.assertIn(guard, dispatch)
         router = (ROOT/".github/workflows/release-router.yml").read_text()
+        # routes.toml or Org-Workflows decides who releases.
+        self.assertIn("fromJSON(needs.plan.outputs.plan).release", router)
         mapping = "BYTESEARCH_APP_KEY: ${{ secrets.BYTESEARCH_APP_KEY }}"
         self.assertIn(mapping, router)
         for name, row in ROWS.items():

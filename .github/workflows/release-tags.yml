@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.repository_owner == 'GTNewHorizons' && github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted && vars.WAREHOUSE_PUBLISH == 'enabled'
+    if: github.repository_owner == 'GTNewHorizons' && github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
     runs-on: ubuntu-26.04
     outputs:
       stable-release: ${{ steps.release.outcome == 'success' && env.SNAPSHOT != 'true' && env.PRERELEASE != 'true' }}
