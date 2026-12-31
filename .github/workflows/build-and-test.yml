@@ -89,7 +89,7 @@ concurrency:
 jobs:
   build-and-test:
     if: ${{ !contains(fromJSON('["status","report","spotless"]'), inputs.access) }}
-    name: ${{ !contains(fromJSON('["status","report","spotless"]'), inputs.access) && 'build-and-test' || 'Read-only build' }}
+    name: Build (read-only)
     permissions: {contents: read, actions: read, pull-requests: read}
     runs-on: ubuntu-26.04
     outputs:
@@ -473,7 +473,7 @@ jobs:
 
   status:
     if: inputs.access == 'status'
-    name: ${{ inputs.access == 'status' && 'build-and-test' || 'Commit status' }}
+    name: Build (can post test status)
     permissions: {contents: read, actions: read, pull-requests: read, statuses: write}
     runs-on: ubuntu-26.04
     outputs:
@@ -482,7 +482,7 @@ jobs:
 
   report:
     if: inputs.access == 'report'
-    name: ${{ inputs.access == 'report' && 'build-and-test' || 'PR report' }}
+    name: Build (can comment test results)
     permissions: {contents: read, actions: read, pull-requests: write, statuses: write}
     runs-on: ubuntu-26.04
     outputs:
@@ -491,7 +491,7 @@ jobs:
 
   spotless:
     if: inputs.access == 'spotless'
-    name: ${{ inputs.access == 'spotless' && 'build-and-test' || 'Spotless and PR report' }}
+    name: Build (can open formatting fixes)
     permissions: {contents: write, actions: read, pull-requests: write, statuses: write}
     runs-on: ubuntu-26.04
     outputs:

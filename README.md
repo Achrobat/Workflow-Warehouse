@@ -42,7 +42,7 @@ Set these in `routes.toml`, for example `build.timeout = 150`.
 | `build.horizonqa-tests` | empty | Only run these Horizon-QA tests |
 | `build.horizonqa-allow-no-tests` | `false` | Pass when Horizon-QA finds no tests |
 | `build.external-deps-inclusion` | `false` | Use builds from required pull requests |
-| `build.branches` | `master`, `main`, `release/**` | Branches to build |
+| `build.branches` | `master`, `main`, `release/**` | Branches to build. Update the caller to match |
 | `build.merge_group` | `false` | Build in the merge queue |
 
 To change `timeout`, `java-distribution` or `cache-rfg` without a pull request here, set the repository variable `WAREHOUSE_BUILD_SETTINGS`, for example `{"timeout": 180}`.

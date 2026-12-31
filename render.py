@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import re
 import tomllib
-from tools.resolve import ROOT, enrollment
+from tools.resolve import BRANCHES, ROOT, enrollment
 
 
 def render(repo, hub="GTNewHorizons/Workflow-Warehouse@main", *, choices=None):
@@ -41,10 +41,11 @@ def render(repo, hub="GTNewHorizons/Workflow-Warehouse@main", *, choices=None):
         if allowed is not None:
             ci = "".join(line for line in ci.splitlines(True)
                          if "secrets." not in line or line.strip().split(":")[0] in [*allowed, "BYTESEARCH_APP_KEY"])
+    branches = row.get("build", {}).get("branches", BRANCHES) if "build" in active else BRANCHES
     if split:
         producer = template("build-and-test.yml")
-        if "branches" in row.get("build", {}):
-            producer = producer.replace('[master, main, "release/**"]', json.dumps(row["build"]["branches"]))
+        if branches != BRANCHES:
+            producer = producer.replace('[master, main, "release/**"]', json.dumps(branches))
         files["build-and-test.yml"] = producer
         files["checks.yml"] = ci
         if active & {"daily","rebuild"}:
@@ -52,6 +53,11 @@ def render(repo, hub="GTNewHorizons/Workflow-Warehouse@main", *, choices=None):
         if "linkage" in active:
             files["linkage-check.yml"] = template("linkage-check.yml")
     else:
+        if "images" in active:
+            # Images have their own branches, so listen to both lists. The router decides which jobs each one runs.
+            branches = list(dict.fromkeys([*BRANCHES, *branches]))
+        if branches != BRANCHES:
+            ci = ci.replace('[master, main, "release/**"]', json.dumps(branches))
         files["ci.yml"] = ci
     if "labels" in active:
         for name in ("label-test.yml","label-test-review-refresh.yml"):

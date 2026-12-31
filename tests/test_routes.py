@@ -111,6 +111,23 @@ class Routing(unittest.TestCase):
         self.assertNotIn("merge_group'", (ROOT/"templates/label-test.yml").read_text())
         self.assertIn("STATUS_CONTEXT: \"Test in latest daily\"", (flows/"latest-daily-integration-test.yml").read_text())
 
+    def test_caller_branches(self):
+        def branches(text):
+            return [set(line.split(": ")[1].strip("[]").replace('"', "").split(", "))
+                    for line in text.splitlines() if line.startswith("    branches: ")]
+        default = {"master", "main", "release/**"}
+        for name, row in ROWS.items():
+            if row.get("manual_review"):
+                continue
+            files = render(name)
+            build = set(row.get("build", {}).get("branches", default))
+            if "ci.yml" in files:
+                expected = build | default if "images" in row["enable"] else build
+                self.assertEqual(branches(files["ci.yml"]), [expected] * 2, name)
+            else:
+                self.assertEqual(branches(files["build-and-test.yml"]), [build] * 2, name)
+                self.assertEqual(branches(files["checks.yml"]), [default] * 2, name)
+
     def test_scoped_privileges(self):
         ci = (ROOT/"templates/ci.yml").read_text()
         self.assertNotIn("secrets:", ci.split("\n  tag:")[0])
