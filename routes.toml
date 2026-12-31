@@ -459,6 +459,9 @@ enable = ["build", "images", "release", "labels"]
 ["GTNewHorizons/JarJar"]
 enable = ["build", "release", "labels"]
 
+["GTNewHorizons/JourneyMap-GTNH"]
+enable = ["build", "release"]
+
 ["GTNewHorizons/LiquidLogged"]
 enable = ["build", "release", "labels"]
 build.branches = ["master", "main"]
@@ -487,6 +490,10 @@ enable = ["build", "images", "release", "labels"]
 
 ["GTNewHorizons/Mantle"]
 enable = ["build", "images", "release", "labels"]
+
+["GTNewHorizons/MarionetteNH"]
+enable = ["build", "release"]
+build.branches = ["master", "main"]
 
 ["GTNewHorizons/MaterialLib"]
 enable = ["build", "release"]
