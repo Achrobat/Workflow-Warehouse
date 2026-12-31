@@ -20,7 +20,7 @@ NEW = GT + "Example-New-Repo"
 class Enrollment(unittest.TestCase):
     @patch("tools.resolve.property_choices", side_effect=AssertionError("unexpected lookup"))
     def test_listed_wins(self, lookup):
-        self.assertEqual(len(TABLE), 279)
+        self.assertEqual(len(TABLE), 281)
         for name, row in TABLE.items():
             if row.get("manual_review"):
                 with self.assertRaises(ValueError):
