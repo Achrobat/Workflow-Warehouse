@@ -15,7 +15,7 @@ Shared GitHub Actions for GTNH mods. The workflows live here, and each mod repos
 | Release Tags | Publishes a release for each tag | `ci.yml` |
 | Label Tests | Checks a pull request's labels and approvals | `label-test.yml`, `label-test-review-refresh.yml` |
 | Fullpack Test | Waits for required pull requests and tests the mod in the latest daily pack. Needs Build and Test | `build-and-test.yml` and `checks.yml` instead of `ci.yml`, plus `post-build.yml` |
-| Linkage Check | Looks for changes that break other mods in the pack. Needs Build and Test | `build-and-test.yml` and `checks.yml` instead of `ci.yml`, plus `linkage-check.yml` |
+| Linkage Check | Looks for changes that break other mods in the pack. Needs Build and Test | `linkage-check.yml` |
 | None | Nothing | None |
 
 A repository listed in [`routes.toml`](routes.toml) uses its entry there and ignores the property.

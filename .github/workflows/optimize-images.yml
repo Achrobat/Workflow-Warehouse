@@ -57,8 +57,8 @@ jobs:
           done < "$png_files"
 
           if [ -n "$failed_files" ]; then
-            printf '%s\n' "$failed_files" >&2
-            exit 1
+            printf 'These files failed to compress:\n%s' "$failed_files"
+            echo "::warning::Some images could not be compressed. See the log for the list."
           fi
 
       - name: Check for changes
@@ -77,6 +77,8 @@ jobs:
           git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com" &&
           git switch -c "${FIXED_BRANCH}"
           git commit -am "optimizing images"
+          # The checkout only has the PR's commit, and the lease needs to know the branch from an earlier push.
+          git fetch origin "+refs/heads/${FIXED_BRANCH}:refs/remotes/origin/${FIXED_BRANCH}" || true
           git push --force-with-lease origin "${FIXED_BRANCH}"
           gh pr create \
             --head "${FIXED_BRANCH}" \

@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from render import render
-from tools.resolve import ROOT, ROUTES, changed_png, matches, resolve, validate
+from tools.resolve import ROOT, ROUTES, changed_png, matches, needs_images, resolve, validate
 
 ROWS = tomllib.loads((ROOT / "routes.toml").read_text("utf8"))
 PR = {"action":"opened", "pull_request":{"base":{"ref":"master"}}}
@@ -33,6 +33,11 @@ class Routing(unittest.TestCase):
                 self.assertNotIn("GTNewHorizons/Workflow-Warehouse", text)
                 self.assertNotIn("secrets: inherit", text)
             self.assertEqual(sum(text.startswith("name: Build and test\n") for text in files.values()), int("build" in row["enable"]))
+
+    def test_linkage_everywhere(self):
+        # GTNH runs the Linkage Check with every build.
+        for name, row in ROWS.items():
+            self.assertEqual("linkage" in row["enable"], "build" in row["enable"], name)
 
     def test_invalid_config(self):
         with self.assertRaises(ValueError):
@@ -77,6 +82,9 @@ class Routing(unittest.TestCase):
         self.assertTrue(post(conclusion="success")["linkage"])
         self.assertFalse(post()["linkage"])
         self.assertFalse(post(run_attempt=2)["rebuild"])
+        single = dict(path=".github/workflows/ci.yml")
+        self.assertTrue(post(conclusion="success",**single)["linkage"])
+        self.assertFalse(post(conclusion="success",**single)["daily"] or post(**single)["rebuild"])
         for kw in (dict(event="workflow_run"),dict(path=".github/workflows/checks.yml"),dict(event="push")):
             self.assertFalse(any(post(**kw)[k] for k in ROUTES))
 
@@ -89,6 +97,8 @@ class Routing(unittest.TestCase):
         get.side_effect=map(json.dumps,[pr,[{"filename":"README"}],dict(pr,head={"sha":"c"})])
         with self.assertRaises(ValueError):
             changed_png("owner/repo",{"pull_request":pr})
+        get.side_effect=OSError
+        self.assertTrue(needs_images("owner/repo",{"pull_request":pr}))
 
     def test_required_check_names(self):
         # GTNH rulesets match "<caller job> / <reusable job>" exactly. Renaming either one blocks every merge.

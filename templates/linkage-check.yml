@@ -8,6 +8,6 @@ jobs:
   linkage:
     if: >-
       github.repository_owner == 'GTNewHorizons' && github.event.workflow_run.event == 'pull_request' &&
-      github.event.workflow_run.path == '.github/workflows/build-and-test.yml' &&
+      contains(fromJSON('[".github/workflows/ci.yml", ".github/workflows/build-and-test.yml"]'), github.event.workflow_run.path) &&
       github.event.workflow_run.conclusion == 'success'
     uses: GTNewHorizons/Workflow-Warehouse/.github/workflows/linkage-check.yml@main

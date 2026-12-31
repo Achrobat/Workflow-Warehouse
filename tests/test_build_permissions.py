@@ -50,7 +50,7 @@ class BuildPermissions(unittest.TestCase):
         self.assertEqual(build_access(self.env, self.data, DEFAULT), "read")
 
     def test_token_chain(self):
-        for repo, path in [("GT5-Unofficial","build-and-test.yml"), ("AFSU","ci.yml"), ("Hodgepodge","build-and-test.yml"),
+        for repo, path in [("GT5-Unofficial","ci.yml"), ("AFSU","ci.yml"), ("Hodgepodge","build-and-test.yml"),
                            ("Applied-Energistics-2-NH","build-and-test.yml")]:
             caller = render("GTNewHorizons/" + repo)[path].split("\n  tag:")[0]
             for scope in ("contents: write", "pull-requests: write", "statuses: write"):

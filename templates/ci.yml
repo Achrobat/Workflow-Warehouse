@@ -1,4 +1,4 @@
-# For repositories without Fullpack Test or Linkage Check.
+# For repositories without Fullpack Test.
 name: Build and test
 on:
   pull_request:

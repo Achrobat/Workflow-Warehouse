@@ -25,7 +25,7 @@ def render(repo, hub="GTNewHorizons/Workflow-Warehouse@main", *, choices=None):
         return source.replace("GTNewHorizons/Workflow-Warehouse/", target + "/").replace("@main", "@" + ref)
 
     files = {}
-    split = bool(active & {"daily", "rebuild", "linkage"})
+    split = bool(active & {"daily", "rebuild"})
     ci = template("checks.yml" if split else "ci.yml")
     ci = "".join(line for line in ci.splitlines(True) if not line.startswith("    #"))
     if external:
@@ -48,10 +48,7 @@ def render(repo, hub="GTNewHorizons/Workflow-Warehouse@main", *, choices=None):
             producer = producer.replace('[master, main, "release/**"]', json.dumps(branches))
         files["build-and-test.yml"] = producer
         files["checks.yml"] = ci
-        if active & {"daily","rebuild"}:
-            files["post-build.yml"] = template("post-build.yml")
-        if "linkage" in active:
-            files["linkage-check.yml"] = template("linkage-check.yml")
+        files["post-build.yml"] = template("post-build.yml")
     else:
         if "images" in active:
             # Images have their own branches, so listen to both lists. The router decides which jobs each one runs.
@@ -59,6 +56,8 @@ def render(repo, hub="GTNewHorizons/Workflow-Warehouse@main", *, choices=None):
         if branches != BRANCHES:
             ci = ci.replace('[master, main, "release/**"]', json.dumps(branches))
         files["ci.yml"] = ci
+    if "linkage" in active:
+        files["linkage-check.yml"] = template("linkage-check.yml")
     if "labels" in active:
         for name in ("label-test.yml","label-test-review-refresh.yml"):
             files[name] = template(name)

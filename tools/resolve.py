@@ -184,10 +184,12 @@ def resolve(row, event, data, ref, png, scope="all", *, overrides=""):
         plan["build"] = build.get("merge_group", False) and data["action"] == "checks_requested"
     elif event == "workflow_run":
         run = data["workflow_run"]
-        if (run["event"] == "pull_request" and run["path"] == ".github/workflows/build-and-test.yml"
+        caller = run["path"].removeprefix(".github/workflows/")
+        if (run["event"] == "pull_request" and caller in ("build-and-test.yml", "ci.yml")
                 and run["name"] == "Build and test" and data["action"] == "completed"):
-            plan["daily"] = True
-            plan["rebuild"] = run["conclusion"] == "failure" and run["run_attempt"] == 1
+            split = caller == "build-and-test.yml"
+            plan["daily"] = split
+            plan["rebuild"] = split and run["conclusion"] == "failure" and run["run_attempt"] == 1
             plan["linkage"] = run["conclusion"] == "success"
     elif event in ("pull_request","push") and not data.get("deleted"):
         pr = event == "pull_request"
@@ -254,13 +256,22 @@ def check_scope(env, row):
     if not row["enable"]:
         return
     if scope == "all":
-        if {"daily", "rebuild", "linkage"}.intersection(row["enable"]):
-            raise ValueError("Install build-and-test.yml, checks.yml and the selected completion listeners")
+        if {"daily", "rebuild"}.intersection(row["enable"]):
+            raise ValueError("Install build-and-test.yml, checks.yml and post-build.yml")
         return
     expected = {"producer": "build-and-test.yml", "extras": "checks.yml"}.get(scope)
     path = env.get("GITHUB_WORKFLOW_REF", "").partition("@")[0]
     if not expected or path != f"{env['GITHUB_REPOSITORY']}/.github/workflows/{expected}":
         raise ValueError("Invalid split workflow caller")
+
+
+def needs_images(repo, event):
+    try:
+        return changed_png(repo, event)
+    except (subprocess.SubprocessError, OSError, ValueError, KeyError):
+        # The build waits for this plan, so an image lookup must not fail it. The image job finds its own files.
+        print("::warning::Could not list the changed files. Checking images anyway.")
+        return True
 
 
 def main():
@@ -275,7 +286,7 @@ def main():
     check_scope(env, row)
     data = json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text("utf8"))
     plan = resolve(row, env["GITHUB_EVENT_NAME"], data, env["GITHUB_REF"],
-                   lambda: changed_png(repo, data), env.get("SCOPE", "all"),
+                   lambda: needs_images(repo, data), env.get("SCOPE", "all"),
                    overrides=env.get("BUILD_SETTINGS", ""))
     if plan["build"]:
         plan["access"] = (build_access(env, data, plan["options"])

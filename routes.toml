@@ -1,39 +1,39 @@
 # Enable only the routes listed for each repository. Missing entries fail closed.
 
 ["GTNewHorizons/Advanced-Botany"]
-enable = ["build", "images", "release"]
+enable = ["build", "images", "release", "linkage"]
 
 ["GTNewHorizons/AdventureBackpack2"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/AE2FluidCraft-Rework"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/AFSU"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/AkashicTome"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 build.timeout = 150
 
 ["GTNewHorizons/AlchemyGrate"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Amazing-Trophies"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/AMDIForge"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/AmidstGTNH"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 build.client-only = true
 
 ["GTNewHorizons/amunra"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Angelica"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 manual_review = true
 build.disable-spotless-pr = true
 build.java-distribution = "temurin"
@@ -42,18 +42,18 @@ build.branches = ["master", "main"]
 release.tags = ["*", "!tracy-v*", "!moltenvk-v*", "!kosmickrisp-v*"]
 
 ["GTNewHorizons/AngelicaCompat"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 build.branches = ["master", "main"]
 
 ["GTNewHorizons/AngerMod"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/AntiqueAtlas"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 build.timeout = 150
 
 ["GTNewHorizons/AppleCore"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Applied-Energistics-2-NH"]
 enable = ["build", "images", "release", "labels", "gate", "daily", "rebuild", "linkage"]
@@ -62,294 +62,294 @@ build.horizonqa = true
 build.external-deps-inclusion = true
 
 ["GTNewHorizons/Applied-Energistics-2-Unofficial"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 build.timeout = 150
 build.horizonqa = true
 build.branches = ["master", "main"]
 
 ["GTNewHorizons/ArchitectureCraft"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/AsieLib"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/AspectRecipeIndex"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Avaritia"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Avaritiaddons"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Backhand"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Battlegear2-for-Backhand"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Baubles-Expanded"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 build.branches = ["master", "main", "gtnh", "release/**"]
 
 ["GTNewHorizons/bdlib"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/BeeBetterAtBees-GTNH"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/BetterAchievements"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/BetterBuildersWands"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/BetterCrashes"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/BetterLoadingScreen"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/BetterP2P"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/BetterQuesting"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/BetterStorage"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/Binnie"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/BiomeBridge"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/BlockLimiter"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/BlockRenderer6343"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 build.timeout = 150
 
 ["GTNewHorizons/BloodArsenal"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/BloodMagic"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Botania"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Botanic-horizons"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/BQ3-Thermos-patch"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/BuildCraft"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/BuildCraftCompat"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/BuildCraftOilTweak"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/CarpentersBlocks"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Chisel"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/ChiselTones"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/ChromaticTooltips"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 build.timeout = 150
 build.branches = ["master", "main", "dev", "gtnh", "project/**", "release/**"]
 
 ["GTNewHorizons/ChromaticTooltipsCompat"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 build.timeout = 150
 build.branches = ["master", "main", "dev", "gtnh", "project/**", "release/**"]
 
 ["GTNewHorizons/Climate-Control"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/CodeChickenCore"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/CompactKineticGenerators"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 build.branches = ["master", "main", "release"]
 
 ["GTNewHorizons/Computronics"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Controlling"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/CookingForBlockheads"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/CoreTweaks"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/CosmeticArmorReworked"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 build.timeout = 150
 
 ["GTNewHorizons/CraftTweaker"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/CropsNH"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/CubicChunks1710"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/Custom-Main-Menu"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 build.client-only = true
 
 ["GTNewHorizons/Darkerer"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Dashboard"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Databack"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/DataFixerUpper-J8"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 build.client-only = true
 
 ["GTNewHorizons/Decorative-Horizons"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 build.branches = ["master", "main"]
 
 ["GTNewHorizons/Default-Configs"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/DefaultServerList"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 build.client-only = true
 
 ["GTNewHorizons/DefaultWorldGenerator"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 build.client-only = true
 
 ["GTNewHorizons/Display-Panels"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/DistantHorizons"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 build.client-only = true
 build.disable-spotless-pr = true
 
 ["GTNewHorizons/Draconic-Evolution"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/DummyCore"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/DuraDisplay"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 build.client-only = true
 
 ["GTNewHorizons/Electro-Magic-Tools"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/EnderCore"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/EnderIO"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/EnderStorage"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/EnderZoo"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/EnhancedLootBags"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Enklume"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/Et-Futurum-Requiem"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 build.timeout = 150
 build.branches = ["master", "main", "gtnh", "release/**"]
 
 ["GTNewHorizons/Eternal-Singularity"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/ExampleMod1.7.10"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 build.branches = ["master", "main"]
 
 ["GTNewHorizons/FarmingForEngineers"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/Fether"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/FindIt"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/FloodLights"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/ForbiddenMagic"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/ForestryMC"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Forgelin"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/ForgeMultipart"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 manual_review = true
 
 ["GTNewHorizons/ForgeRelocation"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/ForgeRelocationFMP"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Foundation"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/Freecam"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Fullscreen-Windowed-Minecraft"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/Gadomancy"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Galacticraft"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Galaxia"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/gendustry"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Gravitation-Suite-Neo"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/GregoryTweaksForCrafting"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/GT-New-Horizons-Modpack"]
 enable = ["images", "labels"]
@@ -363,565 +363,565 @@ build.cache-rfg = true
 build.merge_group = true
 
 ["GTNewHorizons/GTNH-Credits"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 manual_review = true
 
 ["GTNewHorizons/GTNH-Guide-Pack"]
 enable = ["images"]
 
 ["GTNewHorizons/GTNH-TC-Wands"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/GTNH-Web-Map"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 build.timeout = 150
 
 ["GTNewHorizons/GTNH-Web-Map-Client"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/GTNHExtLib"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/GTNHLib"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Guide-API"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/GuideNH"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 build.timeout = 150
 
 ["GTNewHorizons/Hardcore-Ender-Expansion"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/HeadlessNH"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 build.branches = ["master", "main"]
 
 ["GTNewHorizons/HelpFixer"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Hodgepodge"]
-enable = ["build", "release", "labels", "gate", "daily", "rebuild"]
+enable = ["build", "release", "labels", "gate", "daily", "rebuild", "linkage"]
 build.workspace = "setupDecompWorkspace"
 build.timeout = 180
 build.external-deps-inclusion = true
 release.workspace = "setupDecompWorkspace"
 
 ["GTNewHorizons/HoloInventory"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Horizon-QA"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 manual_review = true
 build.branches = ["master", "main"]
 build.secret_names = []
 release.secret_names = ["MAVEN_PASSWORD", "MAVEN_USER"]
 
 ["GTNewHorizons/HydroEnergy"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/IFU"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/IguanaTweaksTConstruct"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Infernal-Mobs"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/InfoHUD"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/InGame-Info-XML"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 build.client-only = true
 
 ["GTNewHorizons/InventoryBogoSorter"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/ironchest"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/IronChestMinecarts"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/IronTankMinecarts"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Irontanks"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Jabba"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/JarJar"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/JourneyMap-GTNH"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/LiquidLogged"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 build.branches = ["master", "main"]
 
 ["GTNewHorizons/LittleTiles"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/LogisticsPipes"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/LootGames"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/LunatriusCore"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/lwjgl3ify"]
-enable = ["build"]
+enable = ["build", "linkage"]
 build.branches = ["master", "main"]
 
 ["GTNewHorizons/MagicBees"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/MalisisDoors"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Mantle"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/MarionetteNH"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 build.branches = ["master", "main"]
 
 ["GTNewHorizons/MaterialLib"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/MatterManipulator"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Minecraft-Backpack-Mod"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/minecraft-prometheus-exporter"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/Minetweaker-Gregtech-5-Addon"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 build.timeout = 150
 
 ["GTNewHorizons/Mobs-Info"]
-enable = ["build", "images"]
+enable = ["build", "images", "linkage"]
 build.timeout = 150
 
 ["GTNewHorizons/ModernMarkings"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/ModTweaker"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/ModularUI"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/ModularUI2"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/MouseTweaks"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/MrTJPCore"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/MyEssentials-Core"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/MyPermissions"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/MyTown2"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/Natura"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/NaturesCompass"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Navigator"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/nei-custom-diagram"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 build.timeout = 180
 
 ["GTNewHorizons/NEI-Integration"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Nei-Recipe-Panels"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/neiaddons"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/NetherPortalFix"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/NewHorizonsCoreMod"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 build.timeout = 150
 
 ["GTNewHorizons/Nodal-Mechanics"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/NoHotbarNeeded"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/NotEnoughCharacters"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 build.client-only = true
 
 ["GTNewHorizons/NotEnoughEnergistics"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/NotEnoughIds"]
-enable = ["build", "images", "release"]
+enable = ["build", "images", "release", "linkage"]
 
 ["GTNewHorizons/NotEnoughItems"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Nuclear-Control"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/NuclearHorizons"]
-enable = ["build", "images", "release"]
+enable = ["build", "images", "release", "linkage"]
 
 ["GTNewHorizons/Nutrition"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/oauth"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 disabled = ["images"]
 
 ["GTNewHorizons/OCGlasses"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Offscreen"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 build.client-only = true
 
 ["GTNewHorizons/OpenBlocks"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/OpenComputers"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/OpenModsLib"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/OpenModularTurrets"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/OpenPrinter"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/OpenSecurity"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Opis"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/OverloadedArmorBar"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Palettized"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 build.branches = ["master", "main"]
 
 ["GTNewHorizons/PersonalSpace"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/PlanNH"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 build.client-only = true
 build.branches = ["master", "main", "dev", "release/**"]
 
 ["GTNewHorizons/Player-API"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Postea"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/ProjectBlue"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/ProjectRed"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/pVnRT"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 build.branches = ["master", "main"]
 
 ["GTNewHorizons/QmunityLib"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/Railcraft"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Random-Things"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 build.timeout = 150
 
 ["GTNewHorizons/RandomBoubles"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Realistic-Terrain-Generation"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/Realistic-World-Gen"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Realistic-World-Gen-2"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/RecEx"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/RegionLib"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/RemoteIO"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Roguelike-Dungeons"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Salis-Arcana"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 build.branches = ["master", "main", "dev", "project/**", "release/**"]
 
 ["GTNewHorizons/SC2"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Schematica"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/SeedScape"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 build.branches = ["master", "main"]
 
 ["GTNewHorizons/ServerUtilities"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 build.workspace = "setupDecompWorkspace"
 release.workspace = "setupDecompWorkspace"
 
 ["GTNewHorizons/SGCraft"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Share-Where-I-am"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/SharedProspecting"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/SignPosts"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 build.timeout = 150
 
 ["GTNewHorizons/SimpleSkinBackport"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 build.timeout = 150
 
 ["GTNewHorizons/SleepingBags"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/sparkNH"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 build.branches = ["forge-1.7.10", "master"]
 
 ["GTNewHorizons/SpecialAI"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/SpecialMobs"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/SpiceOfLife"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/StargateNH"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/Steve-s-Factory-Manager"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/StevesAddons"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/StorageDrawers"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/StructureCompat"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/StructureLib"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Super-TiC"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/supernova"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 build.branches = ["master", "main"]
 
 ["GTNewHorizons/supersolarpanels"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Tainted-Magic"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/TaskNH"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/TCNodeTracker"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Tempora"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 build.timeout = 150
 build.horizonqa = true
 build.horizonqa-tests = "tempora"
 
 ["GTNewHorizons/TerrainHorizons"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/thaumcraft-research-tweaks"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/ThaumcraftMobAspects"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Thaumic_Exploration"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/ThaumicBases"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/ThaumicBoots"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/ThaumicEnergistics"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/ThaumicHorizons"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/ThaumicInsurgence"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/ThaumicMachina"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/ThaumicTinkerer"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/The-Aether-GTNH"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 build.timeout = 150
 
 ["GTNewHorizons/TiC-Tooltips"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Tinkers-Defense"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/TinkersConstruct"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/TinkersGregworks"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 build.branches = ["master", "main", "GT-NH", "release/**"]
 
 ["GTNewHorizons/TinkersMechworks"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/TinkersReborn"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/TooMuchLoot"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/ToroHealth"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Translocators"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/twilightforest"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/TX-Loader"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Universal-Singularities"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/UtilitiesInExcess"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/Variable-Horizons"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/VendingMachine"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/VillageNames"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Viridium"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/VisualProspecting"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/waila"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/WailaHarvestability"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/WAILAPlugins"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/WanionLib"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/WarpTheory"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/WAWLA"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/WDMla"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/WirelessCraftingTerminal"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 manual_review = true
 
 ["GTNewHorizons/WirelessRedstone-CBE"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/WitcheryExtras"]
-enable = ["build", "release", "labels"]
+enable = ["build", "release", "labels", "linkage"]
 
 ["GTNewHorizons/WitchingGadgets"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/worldedit-gtnh"]
-enable = ["build", "release"]
+enable = ["build", "release", "linkage"]
 
 ["GTNewHorizons/Yamcl"]
-enable = ["build", "images", "release", "labels"]
+enable = ["build", "images", "release", "labels", "linkage"]
 
 ["GTNewHorizons/Ztones-Unofficial"]
-enable = ["build", "images", "release"]
+enable = ["build", "images", "release", "linkage"]

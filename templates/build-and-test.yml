@@ -1,4 +1,4 @@
-# Replaces ci.yml for repositories with Fullpack Test or Linkage Check. Install it with checks.yml.
+# Replaces ci.yml for repositories with Fullpack Test. Install it with checks.yml.
 name: Build and test
 on:
   pull_request:

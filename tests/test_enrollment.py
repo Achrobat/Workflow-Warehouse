@@ -30,7 +30,7 @@ class Enrollment(unittest.TestCase):
         self.assertEqual(enrollment(AE, TABLE, '["None"]'), TABLE[AE])
         self.assertEqual(enrollment(GT5.lower(), TABLE), TABLE[GT5])
         self.assertNotIn("images", enrollment(GT+"oauth", TABLE, '["Optimize Images"]')["enable"])
-        self.assertEqual(TABLE[GT+"Mobs-Info"], {"enable":["build","images"], "build":{"timeout":150}})
+        self.assertEqual(TABLE[GT+"Mobs-Info"], {"enable":["build","images","linkage"], "build":{"timeout":150}})
         lookup.assert_not_called()
 
     @patch("tools.resolve.subprocess.check_output")
@@ -91,14 +91,14 @@ class Enrollment(unittest.TestCase):
         linkage = {"linkage-check.yml"}
         labels = {"label-test.yml","label-test-review-refresh.yml"}
         self.assertEqual(set(render(AE)), split | labels | linkage)
-        self.assertEqual(set(render(GT5)), split - {"post-build.yml"} | labels | linkage)
-        self.assertEqual(set(render(GT+"AFSU")), {"ci.yml"} | labels)
+        self.assertEqual(set(render(GT5)), {"ci.yml"} | labels | linkage)
+        self.assertEqual(set(render(GT+"AFSU")), {"ci.yml"} | labels | linkage)
         self.assertEqual(set(render(NEW, choices=["Build and Test","Fullpack Test"])),split)
         files = render(NEW, choices=["Build and Test","Linkage Check","Label Tests"])
         self.assertIn("linkage-check.yml", files)
         self.assertNotIn("post-build.yml", files)
-        self.assertNotIn("secrets:",files["checks.yml"])
-        self.assertNotIn("workflows: '",files["build-and-test.yml"])
+        self.assertNotIn("secrets:",files["ci.yml"])
+        self.assertNotIn("workflows: '",files["ci.yml"])
         self.assertIn("tag:",render(NEW,choices=["Release Tags"])["ci.yml"])
         self.assertNotIn("tag:",render(NEW,choices=["None"])["ci.yml"])
         with self.assertRaises(ValueError):
