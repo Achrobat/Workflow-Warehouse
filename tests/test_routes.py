@@ -107,6 +107,8 @@ class Routing(unittest.TestCase):
         self.assertIn("|| 'check-required-prs' }}", gate)
         self.assertIn("if: always()", gate)
         self.assertIn("\n  label-test:\n", (flows/"label-test.yml").read_text())
+        # A caller skipped in the merge queue would report "label-test" and leave the rule waiting.
+        self.assertNotIn("merge_group'", (ROOT/"templates/label-test.yml").read_text())
         self.assertIn("STATUS_CONTEXT: \"Test in latest daily\"", (flows/"latest-daily-integration-test.yml").read_text())
 
     def test_scoped_privileges(self):
