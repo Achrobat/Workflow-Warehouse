@@ -88,7 +88,10 @@ concurrency:
 
 jobs:
   build-and-test:
-    if: ${{ !contains(fromJSON('["status","report","spotless"]'), inputs.access) }}
+    # "Re-run failed jobs" only repeats failed jobs and the jobs that need them. A rerun can drop to read-only,
+    # so this job needs the others. Otherwise nothing would build and the required check would fail.
+    needs: [status, report, spotless]
+    if: ${{ !cancelled() && !contains(fromJSON('["status","report","spotless"]'), inputs.access) }}
     name: Build (read-only)
     permissions: {contents: read, actions: read, pull-requests: read}
     runs-on: ubuntu-26.04

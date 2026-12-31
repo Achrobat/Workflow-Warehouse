@@ -66,6 +66,8 @@ class BuildPermissions(unittest.TestCase):
         self.assertIn('and $built == "success"', router)
         leaf = (workflows/"build-and-test.yml").read_text()
         self.assertEqual(leaf.count("    steps: *build-steps"), 3)
+        fallback = leaf.split("\n  build-and-test:\n")[1].split("\n  status:\n")[0]
+        self.assertIn("    needs: [status, report, spotless]\n    if: ${{ !cancelled() && ", fallback)
         self.assertEqual(leaf.count("built: ${{ steps.build_mod.outcome }}"), 4)
         for job, expected in [("build-and-test", []), ("status", ["statuses"]),
                               ("report", ["pull-requests", "statuses"]),
